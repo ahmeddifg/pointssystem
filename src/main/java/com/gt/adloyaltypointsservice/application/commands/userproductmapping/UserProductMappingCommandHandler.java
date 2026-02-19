@@ -1,0 +1,30 @@
+package com.gt.adloyaltypointsservice.application.commands.userproductmapping;
+
+import com.gt.adloyaltypointsservice.application.dto.UserProductMappingDto;
+import com.gt.adloyaltypointsservice.channels.web.request.CreateUserProductMappingRequest;
+import com.gt.adloyaltypointsservice.persistence.repositories.UserProductMappingRepository;
+import org.springframework.stereotype.Service;
+
+@Service
+public class UserProductMappingCommandHandler implements UserProductMappingCommand {
+    
+    private final UserProductMappingRepository userProductMappingRepository;
+    
+    public UserProductMappingCommandHandler(UserProductMappingRepository userProductMappingRepository) {
+        this.userProductMappingRepository = userProductMappingRepository;
+    }
+    
+    @Override
+    public UserProductMappingDto createUserProductMapping(CreateUserProductMappingRequest request) {
+        com.gt.adloyaltypointsservice.persistence.entities.UserProductMappingEntity entity = new com.gt.adloyaltypointsservice.persistence.entities.UserProductMappingEntity();
+        entity.setInternalUserId(request.internalUserId());
+        entity.setSourceProductId(request.sourceProductId());
+        entity.setUserProductExternalId(request.userProductExternalId());
+        return UserProductMappingDto.mapFromEntity(this.userProductMappingRepository.save(entity));
+    }
+
+    @Override
+    public void deleteUserProductMapping(Long internalUserId, Long sourceProductId) {
+        userProductMappingRepository.deleteByInternalUserIdAndSourceProductId(internalUserId, sourceProductId);
+    }
+}

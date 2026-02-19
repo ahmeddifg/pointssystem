@@ -1,0 +1,24 @@
+package com.gt.adloyaltypointsservice.application.commands.loyaltyuser;
+
+import com.gt.adloyaltypointsservice.application.dto.LoyaltyUserDto;
+import com.gt.adloyaltypointsservice.channels.web.request.CreateLoyaltyUserRequest;
+import com.gt.adloyaltypointsservice.persistence.entities.LoyaltyUserEntity;
+import com.gt.adloyaltypointsservice.persistence.repositories.LoyaltyUserRepository;
+import org.springframework.stereotype.Service;
+
+@Service
+public class LoyaltyUserCommandHandler implements LoyaltyUserCommand {
+
+    private final LoyaltyUserRepository loyaltyUserRepository;
+
+    public LoyaltyUserCommandHandler(LoyaltyUserRepository loyaltyUserRepository) {
+        this.loyaltyUserRepository = loyaltyUserRepository;
+    }
+
+    @Override
+    public LoyaltyUserDto createLoyaltyUser(CreateLoyaltyUserRequest createLoyaltyUserRequest) {
+        LoyaltyUserEntity entity = new LoyaltyUserEntity();
+        entity.setUserBusinessId(createLoyaltyUserRequest.userBusinessId());
+        return LoyaltyUserDto.mapFromEntity(this.loyaltyUserRepository.save(entity));
+    }
+}

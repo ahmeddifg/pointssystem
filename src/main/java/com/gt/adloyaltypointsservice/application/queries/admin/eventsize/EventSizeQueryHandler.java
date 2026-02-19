@@ -1,4 +1,4 @@
-package com.gt.adloyaltypointsservice.application.queries.eventsize;
+package com.gt.adloyaltypointsservice.application.queries.admin.eventsize;
 
 import com.gt.adloyaltypointsservice.application.dto.EventSizeDto;
 import com.gt.adloyaltypointsservice.application.exceptions.ResourceNotFoundError;

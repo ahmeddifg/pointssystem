@@ -2,7 +2,7 @@ package com.gt.adloyaltypointsservice.channels.web.controllers.admin;
 
 
 import com.gt.adloyaltypointsservice.application.commands.eventsize.EventSizeCommandHandler;
-import com.gt.adloyaltypointsservice.application.queries.eventsize.EventSizeQuery;
+import com.gt.adloyaltypointsservice.application.queries.admin.eventsize.EventSizeQuery;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateEventSizeRequest;
 import com.gt.adloyaltypointsservice.channels.web.request.UpdateEventSizeRequest;
 import com.gt.adloyaltypointsservice.channels.web.response.EventSizeResponse;
