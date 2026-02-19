@@ -1,11 +1,11 @@
 package com.gt.adloyaltypointsservice.application.queries.eventsize;
 
-import com.gt.adloyaltypointsservice.domain.model.EventSize;
+import com.gt.adloyaltypointsservice.application.dto.EventSizeDto;
 
 import java.util.List;
 
 public interface EventSizeQuery {
 
-    List<EventSize> getAllEventSizes();
-    EventSize getEventSize(long id);
+    List<EventSizeDto> getAllEventSizes();
+    EventSizeDto getEventSize(long id);
 }

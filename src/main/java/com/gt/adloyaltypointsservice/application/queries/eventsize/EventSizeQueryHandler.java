@@ -1,7 +1,7 @@
 package com.gt.adloyaltypointsservice.application.queries.eventsize;
 
-import com.gt.adloyaltypointsservice.domain.model.EventSize;
-import com.gt.adloyaltypointsservice.persistence.mappers.EventSizeMapper;
+import com.gt.adloyaltypointsservice.application.dto.EventSizeDto;
+import com.gt.adloyaltypointsservice.application.exceptions.ResourceNotFoundError;
 import com.gt.adloyaltypointsservice.persistence.repositories.EventSizeRepository;
 import org.springframework.stereotype.Service;
 
@@ -18,13 +18,13 @@ public class EventSizeQueryHandler implements EventSizeQuery {
 
 
     @Override
-    public List<EventSize> getAllEventSizes() {
+    public List<EventSizeDto> getAllEventSizes() {
         return this.eventSizeRepository.findAll().stream().
-                map(ob -> new EventSize(ob.getEventSizeId(),ob.getEventSizeName())).toList();
+                map(EventSizeDto::mapFromEntity).toList();
     }
 
     @Override
-    public EventSize getEventSize(long id) {
-        return EventSizeMapper.entityToDomain(this.eventSizeRepository.findById(id).get());
+    public EventSizeDto getEventSize(long id) {
+        return EventSizeDto.mapFromEntity(this.eventSizeRepository.findById(id).orElseThrow(()-> new ResourceNotFoundError("EventSize", id)));
     }
 }
