@@ -30,6 +30,12 @@ public class EventPointRuleQueryHandler implements EventPointRuleQuery {
     }
 
     @Override
+    public EventPointRuleDto getEventPointRulesBySourceProductIdAndEventTypeIdAndEventSizeId(Long sourceProductId, Long eventTypeId, Long eventSizeId) {
+        return EventPointRuleDto.mapFromEntity(this.eventPointRuleRepository.findBySourceProductIdAndEventTypeIdAndEventSizeId(sourceProductId, eventTypeId, eventSizeId)
+                .orElseThrow(() -> new ResourceNotFoundError("EventPointRule", sourceProductId)));
+    }
+
+    @Override
     public List<EventPointRuleDto> getEventPointRulesBySourceProductId(Long sourceProductId) {
         return this.eventPointRuleRepository.findBySourceProductId(sourceProductId).stream()
                 .map(EventPointRuleDto::mapFromEntity).toList();

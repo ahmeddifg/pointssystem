@@ -1,5 +1,6 @@
 package com.gt.adloyaltypointsservice.persistence.repositories;
 
+import aj.org.objectweb.asm.commons.Remapper;
 import com.gt.adloyaltypointsservice.persistence.entities.UserProductMappingEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -15,4 +16,7 @@ public interface UserProductMappingRepository extends JpaRepository<UserProductM
     List<UserProductMappingEntity> findByInternalUserId(Long internalUserId);
 
     void deleteByInternalUserIdAndSourceProductId(Long internalUserId, Long sourceProductId);
+
+
+    Optional<UserProductMappingEntity> findBySourceProductIdAndInternalUserId(Long sourceProductId, Long userInternalId);
 }

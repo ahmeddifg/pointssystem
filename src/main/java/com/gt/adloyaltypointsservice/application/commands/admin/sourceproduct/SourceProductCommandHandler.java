@@ -19,7 +19,8 @@ public class SourceProductCommandHandler implements SourceProductCommand {
     @Override
     public SourceProductDto createSourceProduct(CreateSourceProductRequest createSourceProductRequest) {
         SourceProductEntity entity = new SourceProductEntity();
-        entity.setUserBusinessId(createSourceProductRequest.userBusinessId());
+        entity.setSourceProductId(createSourceProductRequest.sourceProductId());
+        entity.setProductName(createSourceProductRequest.productName());
         return SourceProductDto.mapFromEntity(this.sourceProductRepository.save(entity));
     }
 
@@ -27,7 +28,8 @@ public class SourceProductCommandHandler implements SourceProductCommand {
     public SourceProductDto updateSourceProduct(long id, CreateSourceProductRequest createSourceProductRequest) {
         SourceProductEntity entity = this.sourceProductRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundError("SourceProduct", id));
-        entity.setUserBusinessId(createSourceProductRequest.userBusinessId());
+        entity.setSourceProductId(createSourceProductRequest.sourceProductId());
+        entity.setProductName(createSourceProductRequest.productName());
         return SourceProductDto.mapFromEntity(this.sourceProductRepository.save(entity));
     }
 

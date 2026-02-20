@@ -2,7 +2,6 @@ package com.gt.adloyaltypointsservice.application.queries.admin.userproductmappi
 
 import com.gt.adloyaltypointsservice.application.dto.UserProductMappingDto;
 import com.gt.adloyaltypointsservice.application.exceptions.ResourceNotFoundError;
-import com.gt.adloyaltypointsservice.persistence.entities.UserProductMappingEntity;
 import com.gt.adloyaltypointsservice.persistence.repositories.UserProductMappingRepository;
 import org.springframework.stereotype.Service;
 
@@ -32,5 +31,11 @@ public class UserProductMappingQueryHandler implements UserProductMappingQuery {
     public List<UserProductMappingDto> getUserProductMappingsByUser(Long internalUserId) {
         return this.userProductMappingRepository.findByInternalUserId(internalUserId).stream()
                 .map(UserProductMappingDto::mapFromEntity).toList();
+    }
+
+    @Override
+    public UserProductMappingDto findBySourceProductIdAndUserInternalId(Long sourceProductId, Long userInternalId) {
+        return UserProductMappingDto.mapFromEntity(this.userProductMappingRepository.
+                findBySourceProductIdAndInternalUserId(sourceProductId, userInternalId).orElseThrow(() -> new ResourceNotFoundError("UserProductMapping", sourceProductId)));
     }
 }

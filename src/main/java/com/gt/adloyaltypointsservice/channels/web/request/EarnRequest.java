@@ -18,7 +18,7 @@ public record EarnRequest(
         Long eventSizeId,
 
         @NotNull(message = "userBusinessId is required")
-        Long userBusinessId,
+        String userBusinessId,
 
         @NotBlank(message = "productTrnRefId is required")
         String productTrnRefId,

@@ -10,4 +10,5 @@ public interface UserProductMappingQuery {
     UserProductMappingDto getUserProductMappingById(long id);
 
     List<UserProductMappingDto> getUserProductMappingsByUser(Long internalUserId);
+    UserProductMappingDto findBySourceProductIdAndUserInternalId(Long sourceProductId,Long userInternalId);
 }

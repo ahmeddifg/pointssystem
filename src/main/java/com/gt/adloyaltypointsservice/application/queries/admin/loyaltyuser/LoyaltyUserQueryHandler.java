@@ -28,4 +28,11 @@ public class LoyaltyUserQueryHandler implements LoyaltyUserQuery {
                 this.loyaltyUserRepository.findById(id)
                         .orElseThrow(() -> new ResourceNotFoundError("LoyaltyUser", id)));
     }
+
+    @Override
+    public LoyaltyUserDto findByUserBusinessId(String userBusinessId) {
+        return LoyaltyUserDto.mapFromEntity(
+                this.loyaltyUserRepository.findByUserBusinessId(userBusinessId)
+                        .orElseThrow(() -> new ResourceNotFoundError("LoyaltyUser", userBusinessId)));
+    }
 }

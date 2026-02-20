@@ -14,7 +14,7 @@ public class LoyaltyUserEntity {
     private Long internalUserId;
 
     @Column(name = "user_business_id", nullable = false, unique = true)
-    private Long userBusinessId;
+    private String userBusinessId;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -36,8 +36,8 @@ public class LoyaltyUserEntity {
 
     public Long getInternalUserId() { return internalUserId; }
     public void setInternalUserId(Long internalUserId) { this.internalUserId = internalUserId; }
-    public Long getUserBusinessId() { return userBusinessId; }
-    public void setUserBusinessId(Long userBusinessId) { this.userBusinessId = userBusinessId; }
+    public String getUserBusinessId() { return userBusinessId; }
+    public void setUserBusinessId(String userBusinessId) { this.userBusinessId = userBusinessId; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

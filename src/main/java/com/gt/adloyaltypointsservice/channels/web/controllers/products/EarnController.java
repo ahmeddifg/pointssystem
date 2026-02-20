@@ -1,6 +1,7 @@
 package com.gt.adloyaltypointsservice.channels.web.controllers.products;
 
 
+import com.gt.adloyaltypointsservice.application.commands.product.EarnCommand;
 import com.gt.adloyaltypointsservice.channels.web.request.EarnRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -15,11 +16,16 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/earn")
 public class EarnController {
-    public EarnController() {
+
+    private final EarnCommand earnCommand;
+
+    public EarnController(EarnCommand earnCommand) {
+        this.earnCommand= earnCommand;
     }
 
     @PostMapping
     public ResponseEntity<Map<String, String>> earn(@Valid @RequestBody EarnRequest command) {
-        return null;
+        this.earnCommand.earnSubmitRequest(command);
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 }
