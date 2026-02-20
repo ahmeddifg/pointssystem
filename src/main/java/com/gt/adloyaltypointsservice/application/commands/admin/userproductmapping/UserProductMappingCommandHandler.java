@@ -1,4 +1,4 @@
-package com.gt.adloyaltypointsservice.application.commands.userproductmapping;
+package com.gt.adloyaltypointsservice.application.commands.admin.userproductmapping;
 
 import com.gt.adloyaltypointsservice.application.dto.UserProductMappingDto;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateUserProductMappingRequest;

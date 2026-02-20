@@ -1,6 +1,6 @@
 package com.gt.adloyaltypointsservice.channels.web.controllers.admin;
 
-import com.gt.adloyaltypointsservice.application.commands.sourceproduct.SourceProductCommand;
+import com.gt.adloyaltypointsservice.application.commands.admin.sourceproduct.SourceProductCommand;
 import com.gt.adloyaltypointsservice.application.queries.admin.sourceproduct.SourceProductQuery;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateSourceProductRequest;
 import com.gt.adloyaltypointsservice.channels.web.response.SourceProductResponse;

@@ -1,6 +1,6 @@
 package com.gt.adloyaltypointsservice.channels.web.controllers.admin;
 
-import com.gt.adloyaltypointsservice.application.commands.loyaltyuser.LoyaltyUserCommand;
+import com.gt.adloyaltypointsservice.application.commands.admin.loyaltyuser.LoyaltyUserCommand;
 import com.gt.adloyaltypointsservice.application.queries.admin.loyaltyuser.LoyaltyUserQuery;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateLoyaltyUserRequest;
 import com.gt.adloyaltypointsservice.channels.web.response.LoyaltyUserResponse;

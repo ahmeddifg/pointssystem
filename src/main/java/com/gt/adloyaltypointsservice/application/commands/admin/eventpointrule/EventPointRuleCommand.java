@@ -1,4 +1,4 @@
-package com.gt.adloyaltypointsservice.application.commands.eventpointrule;
+package com.gt.adloyaltypointsservice.application.commands.admin.eventpointrule;
 
 import com.gt.adloyaltypointsservice.application.dto.EventPointRuleDto;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateEventPointRuleRequest;

@@ -1,4 +1,4 @@
-package com.gt.adloyaltypointsservice.application.commands.eventtype;
+package com.gt.adloyaltypointsservice.application.commands.admin.eventtype;
 
 import com.gt.adloyaltypointsservice.application.dto.EventTypeDto;
 import com.gt.adloyaltypointsservice.application.exceptions.ResourceNotFoundError;

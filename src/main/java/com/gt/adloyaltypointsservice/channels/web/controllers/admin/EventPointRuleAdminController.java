@@ -1,6 +1,6 @@
 package com.gt.adloyaltypointsservice.channels.web.controllers.admin;
 
-import com.gt.adloyaltypointsservice.application.commands.eventpointrule.EventPointRuleCommand;
+import com.gt.adloyaltypointsservice.application.commands.admin.eventpointrule.EventPointRuleCommand;
 import com.gt.adloyaltypointsservice.application.queries.admin.eventpointrule.EventPointRuleQuery;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateEventPointRuleRequest;
 import com.gt.adloyaltypointsservice.channels.web.request.UpdateEventPointRuleRequest;

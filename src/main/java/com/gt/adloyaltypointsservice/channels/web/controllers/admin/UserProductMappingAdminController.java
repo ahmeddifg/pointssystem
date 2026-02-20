@@ -1,6 +1,6 @@
 package com.gt.adloyaltypointsservice.channels.web.controllers.admin;
 
-import com.gt.adloyaltypointsservice.application.commands.userproductmapping.UserProductMappingCommand;
+import com.gt.adloyaltypointsservice.application.commands.admin.userproductmapping.UserProductMappingCommand;
 import com.gt.adloyaltypointsservice.application.queries.admin.userproductmapping.UserProductMappingQuery;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateUserProductMappingRequest;
 import com.gt.adloyaltypointsservice.channels.web.response.UserProductMappingResponse;

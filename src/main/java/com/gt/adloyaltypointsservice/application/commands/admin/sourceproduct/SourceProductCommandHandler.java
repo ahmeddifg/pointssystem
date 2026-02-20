@@ -1,4 +1,4 @@
-package com.gt.adloyaltypointsservice.application.commands.sourceproduct;
+package com.gt.adloyaltypointsservice.application.commands.admin.sourceproduct;
 
 import com.gt.adloyaltypointsservice.application.dto.SourceProductDto;
 import com.gt.adloyaltypointsservice.application.exceptions.ResourceNotFoundError;

@@ -1,6 +1,6 @@
 package com.gt.adloyaltypointsservice.channels.web.controllers.admin;
 
-import com.gt.adloyaltypointsservice.application.commands.eventtype.EventTypeCommand;
+import com.gt.adloyaltypointsservice.application.commands.admin.eventtype.EventTypeCommand;
 import com.gt.adloyaltypointsservice.application.queries.admin.eventtype.EventTypeQuery;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateEventTypeRequest;
 import com.gt.adloyaltypointsservice.channels.web.response.EventTypeResponse;

@@ -1,4 +1,4 @@
-package com.gt.adloyaltypointsservice.application.commands.loyaltyuser;
+package com.gt.adloyaltypointsservice.application.commands.admin.loyaltyuser;
 
 import com.gt.adloyaltypointsservice.application.dto.LoyaltyUserDto;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateLoyaltyUserRequest;
