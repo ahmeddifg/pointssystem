@@ -21,8 +21,7 @@ public record EarnRequest(
         String userBusinessId,
 
         @NotBlank(message = "productTrnRefId is required")
-        String productTrnRefId,
+        String productTrnRefId
 
-        String correlationId
 ) {
 }

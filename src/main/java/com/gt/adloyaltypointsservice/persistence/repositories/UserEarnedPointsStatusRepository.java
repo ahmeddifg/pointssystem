@@ -10,8 +10,17 @@ import java.util.List;
 
 public interface UserEarnedPointsStatusRepository extends JpaRepository<UserEarnedPointsStatusEntity, Long> {
 
-    /**
-     * FIFO query: finds ACTIVE/PARTIALLY_REDEEMED earned points for a user, ordered oldest-first.
-     * Uses pessimistic write lock (FOR UPDATE SKIP LOCKED) for concurrent burn safety.
-     */
+
+
+    @Query(value = """
+            SELECT eps.* FROM loyalty.user_earned_points_status eps
+            JOIN loyalty.earn_transaction et ON et.earn_trn_id = eps.earn_trn_id
+            WHERE et.user_internal_id = :userId
+              AND eps.points_status IN ('ACTIVE', 'PARTIALLY_REDEEMED')
+              AND eps.points_earned_final > 0
+            ORDER BY eps.earned_at ASC
+            FOR UPDATE NOWAIT
+            """, nativeQuery = true)
+    List<UserEarnedPointsStatusEntity> findActiveByUserForUpdate(@Param("userId") Long userId);
+
 }

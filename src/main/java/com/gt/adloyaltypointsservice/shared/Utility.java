@@ -8,11 +8,7 @@ import java.util.Map;
 
 @Component
 public class Utility {
-    private final ObjectMapper objectMapper;
-
-    public Utility(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper;
-    }
+    private final static ObjectMapper objectMapper = new ObjectMapper();
 
     public static  String serializeRuleSnapshot(EventPointRuleDto rule) {
         try {

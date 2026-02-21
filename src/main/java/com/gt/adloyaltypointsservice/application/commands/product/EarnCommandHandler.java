@@ -2,10 +2,12 @@ package com.gt.adloyaltypointsservice.application.commands.product;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.gt.adloyaltypointsservice.application.commands.admin.transactionhistory.TransactionHistoryCommand;
+import com.gt.adloyaltypointsservice.application.commands.product.burnearnedoutbox.BurnEarnedOutboxCommand;
+import com.gt.adloyaltypointsservice.application.commands.product.usercurrentpoints.UserCurrentPointsCommand;
+import com.gt.adloyaltypointsservice.application.commands.product.userearnedpointsstatus.UserEarnedPointsStatusCommand;
 import com.gt.adloyaltypointsservice.application.commands.validators.RuleValidator;
 import com.gt.adloyaltypointsservice.application.dto.EventPointRuleDto;
 import com.gt.adloyaltypointsservice.application.dto.LoyaltyUserDto;
-import com.gt.adloyaltypointsservice.application.dto.UserProductMappingDto;
 import com.gt.adloyaltypointsservice.application.exceptions.PointsRuleNotActiveError;
 import com.gt.adloyaltypointsservice.application.queries.admin.loyaltyuser.LoyaltyUserQuery;
 import com.gt.adloyaltypointsservice.channels.web.request.EarnRequest;
@@ -21,14 +23,23 @@ public class EarnCommandHandler implements EarnCommand {
     private final RuleValidator ruleValidator;
     private final EarnEventPublisher earnEventPublisher;
     private final LoyaltyUserQuery loyaltyUserQuery;
-    private TransactionHistoryCommand transactionHistoryCommand;
+    private final TransactionHistoryCommand transactionHistoryCommand;
+    private final UserEarnedPointsStatusCommand userEarnedPointsStatusCommand;
+    private final UserCurrentPointsCommand userCurrentPointsCommand;
+    private final BurnEarnedOutboxCommand burnEarnedOutboxCommand;
 
-    public EarnCommandHandler(RuleValidator ruleValidator ,EarnEventPublisher earnEventPublisher,
-                              LoyaltyUserQuery loyaltyUserQuery,TransactionHistoryCommand transactionHistoryCommand) {
+    public EarnCommandHandler(RuleValidator ruleValidator, EarnEventPublisher earnEventPublisher,
+                              LoyaltyUserQuery loyaltyUserQuery, TransactionHistoryCommand transactionHistoryCommand,
+                              UserEarnedPointsStatusCommand userEarnedPointsStatusCommand,
+                              UserCurrentPointsCommand userCurrentPointsCommand,
+                              BurnEarnedOutboxCommand burnEarnedOutboxCommand) {
         this.ruleValidator = ruleValidator;
-        this.earnEventPublisher=earnEventPublisher;
-        this.loyaltyUserQuery=loyaltyUserQuery;
-        this.transactionHistoryCommand=transactionHistoryCommand;
+        this.earnEventPublisher = earnEventPublisher;
+        this.loyaltyUserQuery = loyaltyUserQuery;
+        this.transactionHistoryCommand = transactionHistoryCommand;
+        this.userEarnedPointsStatusCommand = userEarnedPointsStatusCommand;
+        this.userCurrentPointsCommand = userCurrentPointsCommand;
+        this.burnEarnedOutboxCommand = burnEarnedOutboxCommand;
     }
 
 
@@ -39,7 +50,7 @@ public class EarnCommandHandler implements EarnCommand {
         if (!eventPointRuleDto.ruleActive())
             throw new PointsRuleNotActiveError("Earn Command", eventPointRuleDto.ruleId());
         try {
-            earnEventPublisher.publishEarnEvent(command.userBusinessId(),command);
+            earnEventPublisher.publishEarnEvent(command.userBusinessId(), command);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
@@ -54,25 +65,26 @@ public class EarnCommandHandler implements EarnCommand {
         EventPointRuleDto eventPointRuleDto = this.ruleValidator.validateRule(command.userBusinessId(), command.sourceProductId(), command.eventTypeId(), command.eventSizeId());
         if (!eventPointRuleDto.ruleActive())
             throw new PointsRuleNotActiveError("Earn Command", eventPointRuleDto.ruleId());
-        String ruleSnapshot= Utility.serializeRuleSnapshot(eventPointRuleDto);
+        String ruleSnapshot = Utility.serializeRuleSnapshot(eventPointRuleDto);
+
         // 2. Lookup user
-        LoyaltyUserDto loyaltyUserDto=  this.loyaltyUserQuery.findByUserBusinessId(command.userBusinessId());
+        LoyaltyUserDto loyaltyUserDto = this.loyaltyUserQuery.findByUserBusinessId(command.userBusinessId());
 
         // 3. INSERT earn_transaction
-        this.transactionHistoryCommand.saveTransaction(loyaltyUserDto,eventPointRuleDto,ruleSnapshot,command.productTrnRefId(),0,eventPointRuleDto.earnPoints());
+        EarnTransactionResponse earnTransactionResponse = this.transactionHistoryCommand.saveTransaction(
+                loyaltyUserDto, eventPointRuleDto, ruleSnapshot, command.productTrnRefId(), 0, eventPointRuleDto.earnPoints());
+
         // 4. INSERT user_earned_points_status
+        this.userEarnedPointsStatusCommand.saveEarnedPointsStatus(earnTransactionResponse, eventPointRuleDto);
 
         // 5. UPDATE user_current_points
+        this.userCurrentPointsCommand.updateCurrentPoints(loyaltyUserDto.internalUserId(), eventPointRuleDto.earnPoints());
 
         // 6. INSERT outbox event
+        this.burnEarnedOutboxCommand.saveOutboxEvent("EARN", earnTransactionResponse);
 
-
-
-
-        return null;
+        return earnTransactionResponse;
     }
-
-
 
 
 }

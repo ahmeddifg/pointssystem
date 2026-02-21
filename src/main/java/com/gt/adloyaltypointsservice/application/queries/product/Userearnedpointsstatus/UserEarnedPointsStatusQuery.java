@@ -1,0 +1,10 @@
+package com.gt.adloyaltypointsservice.application.queries.product.Userearnedpointsstatus;
+
+import com.gt.adloyaltypointsservice.application.dto.UserEarnedPointsStatusDto;
+
+import java.util.List;
+
+public interface UserEarnedPointsStatusQuery {
+
+    List<UserEarnedPointsStatusDto> findActiveByUserForUpdate(Long internalUserId);
+}
