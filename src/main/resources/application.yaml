@@ -31,4 +31,26 @@ loyalty:
       earn-dlq: loyalty-earn-events-dlq
       expire: loyalty-point-expire
 
+# ─── Logging ────────────────────────────────────────────────────────────────
+logging:
+  # Where log files are written (read by logback-spring.xml)
+  file:
+    path: ./logs
+
+  # Fine-grained level overrides (take effect in addition to logback-spring.xml)
+  level:
+    root: INFO
+    com.gt.adloyaltypointsservice: DEBUG          # full app package
+    org.springframework.web: WARN
+    org.hibernate.SQL: WARN                       # set to DEBUG to see SQL
+    org.hibernate.orm.jdbc.bind: WARN             # set to TRACE to see bind params
+    org.apache.kafka: WARN
+    org.springframework.kafka: INFO
+    io.lettuce: WARN
+
+  # Pattern used by Spring Boot's default console config (logback-spring.xml
+  # overrides this, but keeping it as a fallback reference)
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{traceId:-},%X{spanId:-}] %logger{36} - %msg%n"
+
 

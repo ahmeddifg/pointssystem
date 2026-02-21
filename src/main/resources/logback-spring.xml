@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- ============================================================ -->
+    <!-- Read values from Spring's application.yaml                    -->
+    <!-- ============================================================ -->
+    <springProperty scope="context" name="APP_NAME"
+                    source="spring.application.name"
+                    defaultValue="ADLoyaltyPointsService"/>
+    <springProperty scope="context" name="LOG_PATH"
+                    source="logging.file.path"
+                    defaultValue="./logs"/>
+
+    <!-- ============================================================ -->
+    <!-- PATTERNS                                                       -->
+    <!-- Includes OTel traceId/spanId from MDC (populated by           -->
+    <!-- micrometer-tracing-bridge-otel automatically)                 -->
+    <!-- ============================================================ -->
+    <property name="CONSOLE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight(%-5level) [%thread] [%X{traceId:-},%X{spanId:-}] %cyan(%logger{36}) - %msg%n"/>
+    <property name="FILE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{traceId:-},%X{spanId:-}] %logger{36} - %msg%n"/>
+
+    <!-- ============================================================ -->
+    <!-- CONSOLE APPENDER                                              -->
+    <!-- Human-readable output, used in dev / docker environments      -->
+    <!-- ============================================================ -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${CONSOLE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- ============================================================ -->
+    <!-- ROLLING FILE APPENDER (human-readable)                        -->
+    <!-- Daily roll + size cap; compressed archives kept for 30 days   -->
+    <!-- ============================================================ -->
+    <appender name="ROLLING_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/${APP_NAME}.log</file>
+        <encoder>
+            <pattern>${FILE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- Roll daily; keep 30 days; cap each file at 100 MB; cap total at 3 GB -->
+            <fileNamePattern>${LOG_PATH}/archived/${APP_NAME}.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <maxFileSize>100MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>3GB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <!-- Async wrapper: offloads I/O to a background thread -->
+    <appender name="ASYNC_ROLLING_FILE" class="ch.qos.logback.classic.AsyncAppender">
+        <discardingThreshold>0</discardingThreshold>  <!-- never discard on queue full -->
+        <queueSize>512</queueSize>
+        <neverBlock>false</neverBlock>
+        <includeCallerData>false</includeCallerData>
+        <appender-ref ref="ROLLING_FILE"/>
+    </appender>
+
+    <!-- ============================================================ -->
+    <!-- JSON / STRUCTURED LOG FILE (for ELK, Splunk, CloudWatch)      -->
+    <!-- LogstashEncoder emits one JSON object per log line            -->
+    <!-- ============================================================ -->
+    <appender name="JSON_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/${APP_NAME}-json.log</file>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <!-- Include OTel tracing fields from MDC -->
+            <includeMdcKeyName>traceId</includeMdcKeyName>
+            <includeMdcKeyName>spanId</includeMdcKeyName>
+            <!-- Embed static app metadata in every JSON line -->
+            <customFields>{"app":"${APP_NAME}"}</customFields>
+            <fieldNames>
+                <timestamp>timestamp</timestamp>
+                <version>[ignore]</version>
+            </fieldNames>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/archived/${APP_NAME}-json.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <maxFileSize>100MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>3GB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <!-- Async wrapper for the JSON file -->
+    <appender name="ASYNC_JSON_FILE" class="ch.qos.logback.classic.AsyncAppender">
+        <discardingThreshold>0</discardingThreshold>
+        <queueSize>512</queueSize>
+        <neverBlock>false</neverBlock>
+        <includeCallerData>false</includeCallerData>
+        <appender-ref ref="JSON_FILE"/>
+    </appender>
+
+    <!-- ============================================================ -->
+    <!-- LOGGER TUNING                                                  -->
+    <!-- Suppress noisy framework internals; keep app package verbose  -->
+    <!-- ============================================================ -->
+
+    <!-- Hibernate: show WARN only (enable SQL=DEBUG in dev via yaml)  -->
+    <logger name="org.hibernate.SQL"                         level="WARN"/>
+    <logger name="org.hibernate.type.descriptor.sql"         level="WARN"/>
+    <logger name="org.hibernate.orm.jdbc.bind"               level="WARN"/>
+
+    <!-- Spring Web (request mapping noise) -->
+    <logger name="org.springframework.web"                   level="WARN"/>
+    <logger name="org.springframework.orm.jpa"               level="WARN"/>
+
+    <!-- Kafka: reduce internal protocol noise -->
+    <logger name="org.apache.kafka"                          level="WARN"/>
+    <logger name="org.springframework.kafka"                 level="INFO"/>
+
+    <!-- Redis / Lettuce -->
+    <logger name="io.lettuce"                                level="WARN"/>
+    <logger name="org.springframework.data.redis"            level="WARN"/>
+
+    <!-- OTel / Micrometer tracing -->
+    <logger name="io.micrometer"                             level="WARN"/>
+    <logger name="io.opentelemetry"                          level="WARN"/>
+
+    <!-- Application package: DEBUG by default, overridden per profile -->
+    <logger name="com.gt.adloyaltypointsservice"             level="DEBUG"/>
+
+    <!-- ============================================================ -->
+    <!-- PROFILE: dev                                                   -->
+    <!-- Console only – fast feedback, coloured output                 -->
+    <!-- ============================================================ -->
+    <springProfile name="dev">
+        <logger name="com.gt.adloyaltypointsservice" level="DEBUG"/>
+        <logger name="org.hibernate.SQL"             level="DEBUG"/>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+
+    <!-- ============================================================ -->
+    <!-- PROFILE: prod                                                  -->
+    <!-- Async file (plain text) + async JSON; no console              -->
+    <!-- Application logs at INFO to reduce volume                     -->
+    <!-- ============================================================ -->
+    <springProfile name="prod">
+        <logger name="com.gt.adloyaltypointsservice" level="INFO"/>
+        <root level="WARN">
+            <appender-ref ref="ASYNC_ROLLING_FILE"/>
+            <appender-ref ref="ASYNC_JSON_FILE"/>
+        </root>
+    </springProfile>
+
+    <!-- ============================================================ -->
+    <!-- DEFAULT (no profile active)                                    -->
+    <!-- Console + rolling file; useful for local integration runs     -->
+    <!-- ============================================================ -->
+    <springProfile name="!dev &amp;&amp; !prod">
+        <logger name="com.gt.adloyaltypointsservice" level="DEBUG"/>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="ASYNC_ROLLING_FILE"/>
+        </root>
+    </springProfile>
+
+</configuration>

@@ -15,10 +15,14 @@ import com.gt.adloyaltypointsservice.channels.web.response.EarnTransactionRespon
 import com.gt.adloyaltypointsservice.messaging.publishers.EarnEventPublisher;
 import com.gt.adloyaltypointsservice.shared.Utility;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
 public class EarnCommandHandler implements EarnCommand {
+
+    private static final Logger log = LoggerFactory.getLogger(EarnCommandHandler.class);
 
     private final RuleValidator ruleValidator;
     private final EarnEventPublisher earnEventPublisher;
@@ -45,13 +49,23 @@ public class EarnCommandHandler implements EarnCommand {
 
     @Override
     public EarnTransactionResponse earnSubmitRequest(EarnRequest command) {
+        log.info("Earn submit request received: userBusinessId={}, sourceProductId={}, eventTypeId={}, eventSizeId={}",
+                command.userBusinessId(), command.sourceProductId(), command.eventTypeId(), command.eventSizeId());
 
-        EventPointRuleDto eventPointRuleDto = this.ruleValidator.validateRule(command.userBusinessId(), command.sourceProductId(), command.eventTypeId(), command.eventSizeId());
-        if (!eventPointRuleDto.ruleActive())
+        EventPointRuleDto eventPointRuleDto = this.ruleValidator.validateRule(
+                command.userBusinessId(), command.sourceProductId(), command.eventTypeId(), command.eventSizeId());
+
+        if (!eventPointRuleDto.ruleActive()) {
+            log.warn("Earn submit rejected – rule not active: ruleId={}, userBusinessId={}",
+                    eventPointRuleDto.ruleId(), command.userBusinessId());
             throw new PointsRuleNotActiveError("Earn Command", eventPointRuleDto.ruleId());
+        }
+
         try {
             earnEventPublisher.publishEarnEvent(command.userBusinessId(), command);
+            log.debug("Earn event published to Kafka: userBusinessId={}", command.userBusinessId());
         } catch (JsonProcessingException e) {
+            log.error("Failed to serialize earn event for Kafka: userBusinessId={}", command.userBusinessId(), e);
             throw new RuntimeException(e);
         }
         return null;
@@ -60,12 +74,19 @@ public class EarnCommandHandler implements EarnCommand {
     @Transactional
     @Override
     public EarnTransactionResponse earnProcessRequest(EarnRequest command) {
+        log.info("Processing earn transaction: userBusinessId={}, productTrnRefId={}",
+                command.userBusinessId(), command.productTrnRefId());
 
         // 1. Lookup rule
-        EventPointRuleDto eventPointRuleDto = this.ruleValidator.validateRule(command.userBusinessId(), command.sourceProductId(), command.eventTypeId(), command.eventSizeId());
-        if (!eventPointRuleDto.ruleActive())
+        EventPointRuleDto eventPointRuleDto = this.ruleValidator.validateRule(
+                command.userBusinessId(), command.sourceProductId(), command.eventTypeId(), command.eventSizeId());
+        if (!eventPointRuleDto.ruleActive()) {
+            log.warn("Earn process rejected – rule not active: ruleId={}, userBusinessId={}",
+                    eventPointRuleDto.ruleId(), command.userBusinessId());
             throw new PointsRuleNotActiveError("Earn Command", eventPointRuleDto.ruleId());
+        }
         String ruleSnapshot = Utility.serializeRuleSnapshot(eventPointRuleDto);
+        log.debug("Rule validated: ruleId={}, earnPoints={}", eventPointRuleDto.ruleId(), eventPointRuleDto.earnPoints());
 
         // 2. Lookup user
         LoyaltyUserDto loyaltyUserDto = this.loyaltyUserQuery.findByUserBusinessId(command.userBusinessId());
@@ -73,6 +94,7 @@ public class EarnCommandHandler implements EarnCommand {
         // 3. INSERT earn_transaction
         EarnTransactionResponse earnTransactionResponse = this.transactionHistoryCommand.saveTransaction(
                 loyaltyUserDto, eventPointRuleDto, ruleSnapshot, command.productTrnRefId(), 0, eventPointRuleDto.earnPoints());
+        log.debug("Earn transaction saved: transactionId={}", earnTransactionResponse.transactionId());
 
         // 4. INSERT user_earned_points_status
         this.userEarnedPointsStatusCommand.saveEarnedPointsStatus(earnTransactionResponse, eventPointRuleDto);
@@ -83,6 +105,8 @@ public class EarnCommandHandler implements EarnCommand {
         // 6. INSERT outbox event
         this.burnEarnedOutboxCommand.saveOutboxEvent("EARN", earnTransactionResponse);
 
+        log.info("Earn transaction completed: transactionId={}, userBusinessId={}, pointsEarned={}",
+                earnTransactionResponse.transactionId(), command.userBusinessId(), eventPointRuleDto.earnPoints());
         return earnTransactionResponse;
     }
 

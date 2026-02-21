@@ -20,6 +20,8 @@ import com.gt.adloyaltypointsservice.channels.web.response.EarnTransactionRespon
 import com.gt.adloyaltypointsservice.messaging.publishers.EarnEventPublisher;
 import com.gt.adloyaltypointsservice.shared.Utility;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -27,6 +29,8 @@ import java.util.List;
 
 @Service
 public class BurnCommandHandler implements BurnCommand {
+
+    private static final Logger log = LoggerFactory.getLogger(BurnCommandHandler.class);
     private final RuleValidator ruleValidator;
     private final EarnEventPublisher earnEventPublisher;
     private final LoyaltyUserQuery loyaltyUserQuery;
@@ -61,31 +65,43 @@ public class BurnCommandHandler implements BurnCommand {
     @Transactional
     @Override
     public BurnResponse burn(BurnRequest command) {
+        log.info("Burn request received: userBusinessId={}, productTrnRefId={}",
+                command.userBusinessId(), command.productTrnRefId());
+
         // 1. validate the points rule
         EventPointRuleDto eventPointRuleDto = this.ruleValidator.validateRule(
                 command.userBusinessId(), command.sourceProductId(), command.eventTypeId(), command.eventSizeId());
-        if (!eventPointRuleDto.ruleActive())
+        if (!eventPointRuleDto.ruleActive()) {
+            log.warn("Burn rejected – rule not active: ruleId={}, userBusinessId={}",
+                    eventPointRuleDto.ruleId(), command.userBusinessId());
             throw new PointsRuleNotActiveError("Burn Command", eventPointRuleDto.ruleId());
+        }
         String ruleSnapshot = Utility.serializeRuleSnapshot(eventPointRuleDto);
 
         // 2. Lookup user
         LoyaltyUserDto loyaltyUserDto = this.loyaltyUserQuery.findByUserBusinessId(command.userBusinessId());
 
         int burnPoints = eventPointRuleDto.burnPoints();
+        log.debug("Burn amount from rule: ruleId={}, burnPoints={}", eventPointRuleDto.ruleId(), burnPoints);
 
         // 3. check user balance if less throw the exception
         int availableBalance = this.userCurrentPointsQuery.getAvailableBalance(loyaltyUserDto.internalUserId());
-        if (availableBalance < burnPoints)
+        if (availableBalance < burnPoints) {
+            log.warn("Burn rejected – insufficient balance: userBusinessId={}, available={}, required={}",
+                    command.userBusinessId(), availableBalance, burnPoints);
             throw new InsufficientBalanceError(availableBalance, burnPoints);
+        }
+        log.debug("Balance check passed: available={}, required={}", availableBalance, burnPoints);
 
         // 4. Load earned buckets in FIFO order, get ordered list
         List<UserEarnedPointsStatusDto> earnedPointStatusBucketsList =
                 this.userEarnedPointsStatusQuery.findActiveByUserForUpdate(loyaltyUserDto.internalUserId());
+        log.debug("Loaded {} earn bucket(s) for FIFO deduction: internalUserId={}",
+                earnedPointStatusBucketsList.size(), loyaltyUserDto.internalUserId());
 
         // 5. FIFO deduction loop
         record DeductionEntry(Long earnPointsId, int deducted) {}
         List<DeductionEntry> deductions = new ArrayList<>();
-        //overall what is required to deduct
         int remainingToDeduct = burnPoints;
         for (UserEarnedPointsStatusDto earnedPointStatusBucketsBucket : earnedPointStatusBucketsList) {
             if (remainingToDeduct == 0) break;
@@ -96,23 +112,29 @@ public class BurnCommandHandler implements BurnCommand {
                     ? UserEarnedPointsStatusDto.PointsStatusEnum.FULL_REDEEMED.name()
                     : UserEarnedPointsStatusDto.PointsStatusEnum.PARTIALLY_REDEEMED.name();
             UserEarnedPointsStatusDto updatedEarnedPointsStatus = new UserEarnedPointsStatusDto(
-                    earnedPointStatusBucketsBucket.earnPointsId(), earnedPointStatusBucketsBucket.earnTrnId(), earnedPointStatusBucketsBucket.pointsEarned(),
+                    earnedPointStatusBucketsBucket.earnPointsId(), earnedPointStatusBucketsBucket.earnTrnId(),
+                    earnedPointStatusBucketsBucket.pointsEarned(),
                     newPointsEarnedFinal, newStatus,
                     earnedPointStatusBucketsBucket.earnedAt(), earnedPointStatusBucketsBucket.expireAt(),
                     earnedPointStatusBucketsBucket.updatedAt(), earnedPointStatusBucketsBucket.createdAt());
             this.userEarnedPointsStatusCommand.updateBucketStatus(updatedEarnedPointsStatus);
-            //update the list of deductions list
             deductions.add(new DeductionEntry(earnedPointStatusBucketsBucket.earnPointsId(), deduct));
             remainingToDeduct -= deduct;
+            log.debug("FIFO deduction: earnPointsId={}, deducted={}, remaining={}, bucketStatus={}",
+                    earnedPointStatusBucketsBucket.earnPointsId(), deduct, remainingToDeduct, newStatus);
         }
 
-        if (remainingToDeduct != 0)
+        if (remainingToDeduct != 0) {
+            log.error("Balance inconsistency detected: userBusinessId={}, required={}, undeducted={}",
+                    command.userBusinessId(), burnPoints, remainingToDeduct);
             throw new IllegalStateException(
                     "Balance inconsistency: could not fully deduct " + burnPoints + " points");
+        }
 
         // 6. Insert burn transaction record
         EarnTransactionResponse burnTransactionResponse = this.transactionHistoryCommand.saveTransaction(
                 loyaltyUserDto, eventPointRuleDto, ruleSnapshot, command.productTrnRefId(), burnPoints, 0);
+        log.debug("Burn transaction saved: transactionId={}", burnTransactionResponse.transactionId());
 
         // 7. Insert (burn earn) mapping rows (lineage)
         for (DeductionEntry entry : deductions) {
@@ -126,6 +148,8 @@ public class BurnCommandHandler implements BurnCommand {
         // 9. Write outbox event (immutable audit / downstream propagation)
         this.burnEarnedOutboxCommand.saveOutboxEvent("BURN", burnTransactionResponse);
 
+        log.info("Burn transaction completed: transactionId={}, userBusinessId={}, pointsBurned={}",
+                burnTransactionResponse.transactionId(), command.userBusinessId(), burnPoints);
         return new BurnResponse();
     }
 }
