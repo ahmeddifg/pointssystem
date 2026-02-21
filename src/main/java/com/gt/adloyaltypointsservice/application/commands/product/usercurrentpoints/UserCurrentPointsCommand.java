@@ -3,4 +3,5 @@ package com.gt.adloyaltypointsservice.application.commands.product.usercurrentpo
 public interface UserCurrentPointsCommand {
 
     void updateCurrentPoints(Long internalUserId, int pointsDelta);
+
 }
