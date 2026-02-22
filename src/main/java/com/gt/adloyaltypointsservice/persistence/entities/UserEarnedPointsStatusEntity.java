@@ -22,9 +22,8 @@ public class UserEarnedPointsStatusEntity {
     @Column(name = "points_earned_final", nullable = false)
     private int pointsEarnedFinal;
 
-    @Column(name = "points_status", nullable = false, columnDefinition = "loyalty.points_status")
-    @Enumerated(EnumType.STRING)
-    private PointsStatusEnum pointsStatus;
+    @Column(name = "points_status", nullable = false)
+    private String pointsStatus;
 
     @Column(name = "earned_at", nullable = false)
     private Instant earnedAt;
@@ -63,8 +62,8 @@ public class UserEarnedPointsStatusEntity {
     public void setPointsEarned(int pointsEarned) { this.pointsEarned = pointsEarned; }
     public int getPointsEarnedFinal() { return pointsEarnedFinal; }
     public void setPointsEarnedFinal(int pointsEarnedFinal) { this.pointsEarnedFinal = pointsEarnedFinal; }
-    public PointsStatusEnum getPointsStatus() { return pointsStatus; }
-    public void setPointsStatus(PointsStatusEnum pointsStatus) { this.pointsStatus = pointsStatus; }
+    public String getPointsStatus() { return pointsStatus; }
+    public void setPointsStatus(String pointsStatus) { this.pointsStatus = pointsStatus; }
     public Instant getEarnedAt() { return earnedAt; }
     public void setEarnedAt(Instant earnedAt) { this.earnedAt = earnedAt; }
     public Instant getExpireAt() { return expireAt; }

@@ -55,7 +55,7 @@ public class EarnCommandHandler implements EarnCommand {
         EventPointRuleDto eventPointRuleDto = this.ruleValidator.validateRule(
                 command.userBusinessId(), command.sourceProductId(), command.eventTypeId(), command.eventSizeId());
 
-        if (!eventPointRuleDto.ruleActive()) {
+        if (!eventPointRuleDto.ruleActive() || eventPointRuleDto.earnPoints()==0) {
             log.warn("Earn submit rejected – rule not active: ruleId={}, userBusinessId={}",
                     eventPointRuleDto.ruleId(), command.userBusinessId());
             throw new PointsRuleNotActiveError("Earn Command", eventPointRuleDto.ruleId());
@@ -80,7 +80,7 @@ public class EarnCommandHandler implements EarnCommand {
         // 1. Lookup rule
         EventPointRuleDto eventPointRuleDto = this.ruleValidator.validateRule(
                 command.userBusinessId(), command.sourceProductId(), command.eventTypeId(), command.eventSizeId());
-        if (!eventPointRuleDto.ruleActive()) {
+        if (!eventPointRuleDto.ruleActive() || eventPointRuleDto.earnPoints()==0) {
             log.warn("Earn process rejected – rule not active: ruleId={}, userBusinessId={}",
                     eventPointRuleDto.ruleId(), command.userBusinessId());
             throw new PointsRuleNotActiveError("Earn Command", eventPointRuleDto.ruleId());

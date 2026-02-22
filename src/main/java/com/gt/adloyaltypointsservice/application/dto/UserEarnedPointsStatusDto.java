@@ -26,7 +26,7 @@ public record UserEarnedPointsStatusDto(
                 entity.getEarnTrnId(),
                 entity.getPointsEarned(),
                 entity.getPointsEarnedFinal(),
-                entity.getPointsStatus().name(),
+                entity.getPointsStatus(),
                 entity.getEarnedAt(),
                 entity.getExpireAt(),
                 entity.getUpdatedAt(),

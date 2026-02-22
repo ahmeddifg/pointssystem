@@ -24,7 +24,7 @@ public class UserEarnedPointsStatusCommandHandler implements UserEarnedPointsSta
         entity.setEarnTrnId(earnTransactionResponse.transactionId());
         entity.setPointsEarned(earnTransactionResponse.points());
         entity.setPointsEarnedFinal(earnTransactionResponse.points());
-        entity.setPointsStatus(UserEarnedPointsStatusEntity.PointsStatusEnum.ACTIVE);
+        entity.setPointsStatus(UserEarnedPointsStatusEntity.PointsStatusEnum.ACTIVE.toString());
         entity.setEarnedAt(Instant.now());
         entity.setExpireAt(Instant.now().plusSeconds((long) eventPointRuleDto.pointsExpirationDays() * 86400));
         userEarnedPointsStatusRepository.save(entity);
@@ -34,7 +34,7 @@ public class UserEarnedPointsStatusCommandHandler implements UserEarnedPointsSta
     public void updateBucketStatus(UserEarnedPointsStatusDto bucket) {
         UserEarnedPointsStatusEntity entity = userEarnedPointsStatusRepository.getReferenceById(bucket.earnPointsId());
         entity.setPointsEarnedFinal(bucket.pointsEarnedFinal());
-        entity.setPointsStatus(UserEarnedPointsStatusEntity.PointsStatusEnum.valueOf(bucket.pointsStatus()));
+        entity.setPointsStatus(bucket.pointsStatus());
         userEarnedPointsStatusRepository.save(entity);
     }
 }

@@ -8,6 +8,7 @@ import com.gt.adloyaltypointsservice.application.commands.product.userearnedpoin
 import com.gt.adloyaltypointsservice.application.commands.validators.RuleValidator;
 import com.gt.adloyaltypointsservice.application.dto.EventPointRuleDto;
 import com.gt.adloyaltypointsservice.application.dto.LoyaltyUserDto;
+import com.gt.adloyaltypointsservice.application.exceptions.DuplicateTransactionError;
 import com.gt.adloyaltypointsservice.application.exceptions.InsufficientBalanceError;
 import com.gt.adloyaltypointsservice.application.exceptions.PointsRuleNotActiveError;
 import com.gt.adloyaltypointsservice.application.queries.admin.loyaltyuser.LoyaltyUserQuery;
@@ -19,9 +20,11 @@ import com.gt.adloyaltypointsservice.channels.web.response.BurnResponse;
 import com.gt.adloyaltypointsservice.channels.web.response.EarnTransactionResponse;
 import com.gt.adloyaltypointsservice.messaging.publishers.EarnEventPublisher;
 import com.gt.adloyaltypointsservice.shared.Utility;
+import com.sun.jdi.request.DuplicateRequestException;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -71,7 +74,7 @@ public class BurnCommandHandler implements BurnCommand {
         // 1. validate the points rule
         EventPointRuleDto eventPointRuleDto = this.ruleValidator.validateRule(
                 command.userBusinessId(), command.sourceProductId(), command.eventTypeId(), command.eventSizeId());
-        if (!eventPointRuleDto.ruleActive()) {
+        if (!eventPointRuleDto.ruleActive() || eventPointRuleDto.burnPoints()==0) {
             log.warn("Burn rejected – rule not active: ruleId={}, userBusinessId={}",
                     eventPointRuleDto.ruleId(), command.userBusinessId());
             throw new PointsRuleNotActiveError("Burn Command", eventPointRuleDto.ruleId());
@@ -132,10 +135,14 @@ public class BurnCommandHandler implements BurnCommand {
         }
 
         // 6. Insert burn transaction record
-        EarnTransactionResponse burnTransactionResponse = this.transactionHistoryCommand.saveTransaction(
-                loyaltyUserDto, eventPointRuleDto, ruleSnapshot, command.productTrnRefId(), burnPoints, 0);
-        log.debug("Burn transaction saved: transactionId={}", burnTransactionResponse.transactionId());
-
+        EarnTransactionResponse burnTransactionResponse=null;
+        try {
+             burnTransactionResponse = this.transactionHistoryCommand.saveTransaction(
+                    loyaltyUserDto, eventPointRuleDto, ruleSnapshot, command.productTrnRefId(), burnPoints, 0);
+            log.debug("Burn transaction saved: transactionId={}", burnTransactionResponse.transactionId());
+        }catch (DataIntegrityViolationException  e ){
+            throw new DuplicateTransactionError(command.productTrnRefId());
+        }
         // 7. Insert (burn earn) mapping rows (lineage)
         for (DeductionEntry entry : deductions) {
             this.burnEarnedMappingCommand.saveBurnEarnedMapping(

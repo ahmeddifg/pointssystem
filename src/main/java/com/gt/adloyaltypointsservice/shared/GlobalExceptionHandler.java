@@ -1,6 +1,7 @@
 package com.gt.adloyaltypointsservice.shared;
 
 
+import com.gt.adloyaltypointsservice.application.exceptions.DuplicateTransactionError;
 import com.gt.adloyaltypointsservice.application.exceptions.InsufficientBalanceError;
 import com.gt.adloyaltypointsservice.application.exceptions.PointsRuleNotActiveError;
 import com.gt.adloyaltypointsservice.application.exceptions.ResourceNotFoundError;
@@ -48,6 +49,14 @@ public class GlobalExceptionHandler {
         String traceId = resolveTraceId();
         log.warn("Insufficient balance: {} [traceId={}]", ex.getMessage(), traceId);
         ApiError error = new ApiError(ErrorCodes.INSUFFICIENT_BALANCE, ex.getMessage(), traceId);
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
+    }
+
+    @ExceptionHandler(DuplicateTransactionError.class)
+    public ResponseEntity<ApiError> handleInsufficientBalance(DuplicateTransactionError ex) {
+        String traceId = resolveTraceId();
+        log.warn("Duplicate transaction: {} [traceId={}]", ex.getMessage(), traceId);
+        ApiError error = new ApiError(ErrorCodes.DUPLICATE_TRANSACTION, ex.getMessage(), traceId);
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
     }
 
