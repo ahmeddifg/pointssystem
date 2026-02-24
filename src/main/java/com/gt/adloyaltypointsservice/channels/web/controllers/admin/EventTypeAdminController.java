@@ -25,29 +25,32 @@ public class EventTypeAdminController {
     @GetMapping
     public ResponseEntity<List<EventTypeResponse>> list() {
         return ResponseEntity.ok(this.eventTypeQuery.getAllEventTypes().stream()
-                .map(EventTypeResponse::fromModel).toList());
+                .map(dto -> new EventTypeResponse(dto.eventTypeId(), dto.sourceProductId(), dto.eventName())).toList());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<EventTypeResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(EventTypeResponse.fromModel(this.eventTypeQuery.getEventTypeBytId(id)));
+        var dto = this.eventTypeQuery.getEventTypeBytId(id);
+        return ResponseEntity.ok(new EventTypeResponse(dto.eventTypeId(), dto.sourceProductId(), dto.eventName()));
     }
 
     @GetMapping("/by-product/{sourceProductId}")
     public ResponseEntity<List<EventTypeResponse>> listByProduct(@PathVariable Long sourceProductId) {
         return ResponseEntity.ok(this.eventTypeQuery.getEventTypesByProductId(sourceProductId).stream()
-                .map(EventTypeResponse::fromModel).toList());
+                .map(dto -> new EventTypeResponse(dto.eventTypeId(), dto.sourceProductId(), dto.eventName())).toList());
     }
 
     @PostMapping
     public ResponseEntity<EventTypeResponse> create(@Valid @RequestBody CreateEventTypeRequest request) {
-        return ResponseEntity.ok(EventTypeResponse.fromModel(this.eventTypeCommand.createEventType(request)));
+        var dto = this.eventTypeCommand.createEventType(request);
+        return ResponseEntity.ok(new EventTypeResponse(dto.eventTypeId(), dto.sourceProductId(), dto.eventName()));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<EventTypeResponse> update(@PathVariable Long id,
                                                     @Valid @RequestBody CreateEventTypeRequest request) {
-        return ResponseEntity.ok(EventTypeResponse.fromModel(this.eventTypeCommand.updateEventType(id, request)));
+        var dto = this.eventTypeCommand.updateEventType(id, request);
+        return ResponseEntity.ok(new EventTypeResponse(dto.eventTypeId(), dto.sourceProductId(), dto.eventName()));
     }
 
     @DeleteMapping("/{id}")

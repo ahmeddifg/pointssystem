@@ -71,7 +71,7 @@ public class EarnCommandHandler implements EarnCommand {
         return null;
     }
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     @Override
     public EarnTransactionResponse earnProcessRequest(EarnRequest command) {
         log.info("Processing earn transaction: userBusinessId={}, productTrnRefId={}",

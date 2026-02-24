@@ -26,14 +26,14 @@ public class UserProductMappingAdminController {
     @GetMapping("/user/{internalUserId}")
     public ResponseEntity<List<UserProductMappingResponse>> listByUser(@PathVariable Long internalUserId) {
         return ResponseEntity.ok(this.userProductMappingQuery.getUserProductMappingsByUser(internalUserId).stream()
-                .map(UserProductMappingResponse::fromModel).toList());
+                .map(dto -> new UserProductMappingResponse(dto.internalUserId(), dto.sourceProductId(), dto.userProductExternalId())).toList());
     }
 
     @PostMapping
     public ResponseEntity<UserProductMappingResponse> create(
             @Valid @RequestBody CreateUserProductMappingRequest request) {
-        return ResponseEntity.ok(UserProductMappingResponse.fromModel(
-                this.userProductMappingCommand.createUserProductMapping(request)));
+        var dto = this.userProductMappingCommand.createUserProductMapping(request);
+        return ResponseEntity.ok(new UserProductMappingResponse(dto.internalUserId(), dto.sourceProductId(), dto.userProductExternalId()));
     }
 
     @DeleteMapping("/{internalUserId}/{sourceProductId}")

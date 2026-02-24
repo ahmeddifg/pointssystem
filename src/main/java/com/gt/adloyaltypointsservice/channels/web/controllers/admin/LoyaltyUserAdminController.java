@@ -26,16 +26,18 @@ public class LoyaltyUserAdminController {
     @GetMapping
     public ResponseEntity<List<LoyaltyUserResponse>> list() {
         return ResponseEntity.ok(this.loyaltyUserQuery.getAllLoyaltyUsers().stream()
-                .map(LoyaltyUserResponse::fromModel).toList());
+                .map(dto -> new LoyaltyUserResponse(dto.internalUserId(), dto.userBusinessId())).toList());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<LoyaltyUserResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(LoyaltyUserResponse.fromModel(this.loyaltyUserQuery.getLoyaltyUserById(id)));
+        var dto = this.loyaltyUserQuery.getLoyaltyUserById(id);
+        return ResponseEntity.ok(new LoyaltyUserResponse(dto.internalUserId(), dto.userBusinessId()));
     }
 
     @PostMapping
     public ResponseEntity<LoyaltyUserResponse> create(@Valid @RequestBody CreateLoyaltyUserRequest request) {
-        return ResponseEntity.ok(LoyaltyUserResponse.fromModel(this.loyaltyUserCommand.createLoyaltyUser(request)));
+        var dto = this.loyaltyUserCommand.createLoyaltyUser(request);
+        return ResponseEntity.ok(new LoyaltyUserResponse(dto.internalUserId(), dto.userBusinessId()));
     }
 }

@@ -24,23 +24,26 @@ public class SourceProductController {
     @GetMapping
     public ResponseEntity<List<SourceProductResponse>> list() {
         return ResponseEntity.ok(this.sourceProductQuery.getAllSourceProducts().stream()
-                .map(SourceProductResponse::fromModel).toList());
+                .map(dto -> new SourceProductResponse(dto.sourceProductId(), dto.productName())).toList());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<SourceProductResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(SourceProductResponse.fromModel(this.sourceProductQuery.getSourceProductById(id)));
+        var dto = this.sourceProductQuery.getSourceProductById(id);
+        return ResponseEntity.ok(new SourceProductResponse(dto.sourceProductId(), dto.productName()));
     }
 
     @PostMapping
     public ResponseEntity<SourceProductResponse> create(@Valid @RequestBody CreateSourceProductRequest request) {
-        return ResponseEntity.ok(SourceProductResponse.fromModel(this.sourceProductCommand.createSourceProduct(request)));
+        var dto = this.sourceProductCommand.createSourceProduct(request);
+        return ResponseEntity.ok(new SourceProductResponse(dto.sourceProductId(), dto.productName()));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<SourceProductResponse> update(@PathVariable Long id,
                                                         @Valid @RequestBody CreateSourceProductRequest request) {
-        return ResponseEntity.ok(SourceProductResponse.fromModel(this.sourceProductCommand.updateSourceProduct(id, request)));
+        var dto = this.sourceProductCommand.updateSourceProduct(id, request);
+        return ResponseEntity.ok(new SourceProductResponse(dto.sourceProductId(), dto.productName()));
     }
 
     @DeleteMapping("/{id}")

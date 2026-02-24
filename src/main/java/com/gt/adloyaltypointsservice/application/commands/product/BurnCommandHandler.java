@@ -65,7 +65,7 @@ public class BurnCommandHandler implements BurnCommand {
         this.burnEarnedMappingCommand = burnEarnedMappingCommand;
     }
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     @Override
     public BurnResponse burn(BurnRequest command) {
         log.info("Burn request received: userBusinessId={}, productTrnRefId={}",

@@ -32,16 +32,19 @@ public class EventSizeAdminController {
 
     @GetMapping("/{id}")
     public ResponseEntity<EventSizeResponse> getEventSize(@PathVariable(required = true) long id) {
-        return ResponseEntity.ok(EventSizeResponse.fromModel(this.eventSizeQuery.getEventSize(id)));
+        var dto = this.eventSizeQuery.getEventSize(id);
+        return ResponseEntity.ok(new EventSizeResponse(dto.eventSizeId(), dto.eventSizeName()));
     }
 
     @PostMapping()
     public ResponseEntity<EventSizeResponse> createEventSize(@Valid @RequestBody CreateEventSizeRequest createEventSizeRequest) {
-        return ResponseEntity.ok(EventSizeResponse.fromModel(eventSizeCommandHandler.createEventSize(createEventSizeRequest)));
+        var dto = eventSizeCommandHandler.createEventSize(createEventSizeRequest);
+        return ResponseEntity.ok(new EventSizeResponse(dto.eventSizeId(), dto.eventSizeName()));
     }
 
     @PutMapping()
     public ResponseEntity<EventSizeResponse> updateEventSize(@Valid @RequestBody UpdateEventSizeRequest UpdateEventSizeRequest) {
-        return ResponseEntity.ok(EventSizeResponse.fromModel(eventSizeCommandHandler.updateEventSize(UpdateEventSizeRequest)));
+        var dto = eventSizeCommandHandler.updateEventSize(UpdateEventSizeRequest);
+        return ResponseEntity.ok(new EventSizeResponse(dto.eventSizeId(), dto.eventSizeName()));
     }
 }

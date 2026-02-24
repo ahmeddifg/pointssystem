@@ -25,29 +25,42 @@ public class EventPointRuleAdminController {
     @GetMapping
     public ResponseEntity<List<EventPointRuleResponse>> list() {
         return ResponseEntity.ok(this.eventPointRuleQuery.getAllEventPointRules().stream()
-                .map(EventPointRuleResponse::fromModel).toList());
+                .map(dto -> new EventPointRuleResponse(dto.ruleId(), dto.sourceProductId(), dto.eventSizeId(),
+                        dto.eventTypeId(), dto.earnPoints(), dto.burnPoints(), dto.ruleActive(),
+                        dto.pointsExpirationDays(), dto.createdBy())).toList());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<EventPointRuleResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(EventPointRuleResponse.fromModel(this.eventPointRuleQuery.getEventPointRuleById(id)));
+        var dto = this.eventPointRuleQuery.getEventPointRuleById(id);
+        return ResponseEntity.ok(new EventPointRuleResponse(dto.ruleId(), dto.sourceProductId(), dto.eventSizeId(),
+                dto.eventTypeId(), dto.earnPoints(), dto.burnPoints(), dto.ruleActive(),
+                dto.pointsExpirationDays(), dto.createdBy()));
     }
 
     @GetMapping("/by-product/{sourceProductId}")
     public ResponseEntity<List<EventPointRuleResponse>> listByProduct(@PathVariable Long sourceProductId) {
         return ResponseEntity.ok(this.eventPointRuleQuery.getEventPointRulesBySourceProductId(sourceProductId).stream()
-                .map(EventPointRuleResponse::fromModel).toList());
+                .map(dto -> new EventPointRuleResponse(dto.ruleId(), dto.sourceProductId(), dto.eventSizeId(),
+                        dto.eventTypeId(), dto.earnPoints(), dto.burnPoints(), dto.ruleActive(),
+                        dto.pointsExpirationDays(), dto.createdBy())).toList());
     }
 
     @PostMapping
     public ResponseEntity<EventPointRuleResponse> create(@Valid @RequestBody CreateEventPointRuleRequest request) {
-        return ResponseEntity.ok(EventPointRuleResponse.fromModel(this.eventPointRuleCommand.createEventPointRule(request)));
+        var dto = this.eventPointRuleCommand.createEventPointRule(request);
+        return ResponseEntity.ok(new EventPointRuleResponse(dto.ruleId(), dto.sourceProductId(), dto.eventSizeId(),
+                dto.eventTypeId(), dto.earnPoints(), dto.burnPoints(), dto.ruleActive(),
+                dto.pointsExpirationDays(), dto.createdBy()));
     }
 
     @PatchMapping("/{id}")
     public ResponseEntity<EventPointRuleResponse> patch(@PathVariable Long id,
                                                         @Valid @RequestBody UpdateEventPointRuleRequest request) {
-        return ResponseEntity.ok(EventPointRuleResponse.fromModel(this.eventPointRuleCommand.updateEventPointRule(id, request)));
+        var dto = this.eventPointRuleCommand.updateEventPointRule(id, request);
+        return ResponseEntity.ok(new EventPointRuleResponse(dto.ruleId(), dto.sourceProductId(), dto.eventSizeId(),
+                dto.eventTypeId(), dto.earnPoints(), dto.burnPoints(), dto.ruleActive(),
+                dto.pointsExpirationDays(), dto.createdBy()));
     }
 
     @DeleteMapping("/{id}")
