@@ -1,6 +1,7 @@
 package com.gt.adloyaltypointsservice.channels.web.controllers.admin;
 
 import com.gt.adloyaltypointsservice.application.commands.admin.userproductmapping.UserProductMappingCommand;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.CreateUserProductMappingCommandDto;
 import com.gt.adloyaltypointsservice.application.queries.admin.userproductmapping.UserProductMappingQuery;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateUserProductMappingRequest;
 import com.gt.adloyaltypointsservice.channels.web.response.UserProductMappingResponse;
@@ -32,7 +33,8 @@ public class UserProductMappingAdminController {
     @PostMapping
     public ResponseEntity<UserProductMappingResponse> create(
             @Valid @RequestBody CreateUserProductMappingRequest request) {
-        var dto = this.userProductMappingCommand.createUserProductMapping(request);
+        var dto = this.userProductMappingCommand.createUserProductMapping(new CreateUserProductMappingCommandDto(
+                request.internalUserId(), request.sourceProductId(), request.userProductExternalId()));
         return ResponseEntity.ok(new UserProductMappingResponse(dto.internalUserId(), dto.sourceProductId(), dto.userProductExternalId()));
     }
 

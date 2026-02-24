@@ -15,7 +15,7 @@ import com.gt.adloyaltypointsservice.application.queries.admin.loyaltyuser.Loyal
 import com.gt.adloyaltypointsservice.application.queries.product.Userearnedpointsstatus.UserEarnedPointsStatusQuery;
 import com.gt.adloyaltypointsservice.application.queries.product.usercurrentpoints.UserCurrentPointsQuery;
 import com.gt.adloyaltypointsservice.application.dto.UserEarnedPointsStatusDto;
-import com.gt.adloyaltypointsservice.channels.product.request.BurnRequest;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.BurnCommandDto;
 import com.gt.adloyaltypointsservice.channels.product.response.BurnResponse;
 import com.gt.adloyaltypointsservice.channels.web.response.EarnTransactionResponse;
 import com.gt.adloyaltypointsservice.messaging.publishers.EarnEventPublisher;
@@ -66,7 +66,7 @@ public class BurnCommandHandler implements BurnCommand {
 
     @Transactional(rollbackOn = Exception.class)
     @Override
-    public BurnResponse burn(BurnRequest command) {
+    public BurnResponse burn(BurnCommandDto command) {
         log.info("Burn request received: userBusinessId={}, productTrnRefId={}",
                 command.userBusinessId(), command.productTrnRefId());
 

@@ -1,6 +1,6 @@
 package com.gt.adloyaltypointsservice.application.queries.admin.transactionhistory;
 
-import com.gt.adloyaltypointsservice.channels.web.response.EarnTransactionResponse;
+import com.gt.adloyaltypointsservice.application.dto.querydto.TransactionHistoryDto;
 import com.gt.adloyaltypointsservice.persistence.repositories.BurnTransactionRepository;
 import com.gt.adloyaltypointsservice.persistence.repositories.EarnTransactionRepository;
 import org.springframework.data.domain.Page;
@@ -20,27 +20,27 @@ public class TransactionHistoryQueryHandler implements TransactionHistoryQuery {
     }
 
     @Override
-    public Page<EarnTransactionResponse> listEarns(Pageable pageable) {
+    public Page<TransactionHistoryDto> listEarns(Pageable pageable) {
         return this.earnTransactionRepository.findAll(pageable)
-                .map(EarnTransactionResponse::fromEarnEntity);
+                .map(TransactionHistoryDto::fromEarnEntity);
     }
 
     @Override
-    public Page<EarnTransactionResponse> listEarnsByUser(Long internalUserId, Pageable pageable) {
+    public Page<TransactionHistoryDto> listEarnsByUser(Long internalUserId, Pageable pageable) {
         return this.earnTransactionRepository.findByUserInternalId(internalUserId, pageable)
-                .map(EarnTransactionResponse::fromEarnEntity);
+                .map(TransactionHistoryDto::fromEarnEntity);
     }
 
     @Override
-    public Page<EarnTransactionResponse> listBurns(Pageable pageable) {
+    public Page<TransactionHistoryDto> listBurns(Pageable pageable) {
         return this.burnTransactionRepository.findAll(pageable)
-                .map(EarnTransactionResponse::fromBurnEntity);
+                .map(TransactionHistoryDto::fromBurnEntity);
     }
 
     @Override
-    public Page<EarnTransactionResponse> listBurnsByUser(Long internalUserId, Pageable pageable) {
+    public Page<TransactionHistoryDto> listBurnsByUser(Long internalUserId, Pageable pageable) {
         return this.burnTransactionRepository.findByUserInternalId(internalUserId, pageable)
-                .map(EarnTransactionResponse::fromBurnEntity);
+                .map(TransactionHistoryDto::fromBurnEntity);
     }
 
     @Override

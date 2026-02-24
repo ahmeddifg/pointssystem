@@ -2,7 +2,7 @@ package com.gt.adloyaltypointsservice.application.commands.admin.sourceproduct;
 
 import com.gt.adloyaltypointsservice.application.dto.SourceProductDto;
 import com.gt.adloyaltypointsservice.application.exceptions.ResourceNotFoundError;
-import com.gt.adloyaltypointsservice.channels.web.request.CreateSourceProductRequest;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.CreateSourceProductCommandDto;
 import com.gt.adloyaltypointsservice.persistence.entities.SourceProductEntity;
 import com.gt.adloyaltypointsservice.persistence.repositories.SourceProductRepository;
 import org.springframework.stereotype.Service;
@@ -17,7 +17,7 @@ public class SourceProductCommandHandler implements SourceProductCommand {
     }
 
     @Override
-    public SourceProductDto createSourceProduct(CreateSourceProductRequest createSourceProductRequest) {
+    public SourceProductDto createSourceProduct(CreateSourceProductCommandDto createSourceProductRequest) {
         SourceProductEntity entity = new SourceProductEntity();
         entity.setSourceProductId(createSourceProductRequest.sourceProductId());
         entity.setProductName(createSourceProductRequest.productName());
@@ -25,7 +25,7 @@ public class SourceProductCommandHandler implements SourceProductCommand {
     }
 
     @Override
-    public SourceProductDto updateSourceProduct(long id, CreateSourceProductRequest createSourceProductRequest) {
+    public SourceProductDto updateSourceProduct(long id, CreateSourceProductCommandDto createSourceProductRequest) {
         SourceProductEntity entity = this.sourceProductRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundError("SourceProduct", id));
         entity.setSourceProductId(createSourceProductRequest.sourceProductId());

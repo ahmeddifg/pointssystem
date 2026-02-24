@@ -2,6 +2,8 @@ package com.gt.adloyaltypointsservice.channels.web.controllers.admin;
 
 
 import com.gt.adloyaltypointsservice.application.commands.admin.eventsize.EventSizeCommandHandler;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.CreateEventSizeCommandDto;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.UpdateEventSizeCommandDto;
 import com.gt.adloyaltypointsservice.application.queries.admin.eventsize.EventSizeQuery;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateEventSizeRequest;
 import com.gt.adloyaltypointsservice.channels.web.request.UpdateEventSizeRequest;
@@ -38,13 +40,13 @@ public class EventSizeAdminController {
 
     @PostMapping()
     public ResponseEntity<EventSizeResponse> createEventSize(@Valid @RequestBody CreateEventSizeRequest createEventSizeRequest) {
-        var dto = eventSizeCommandHandler.createEventSize(createEventSizeRequest);
+        var dto = eventSizeCommandHandler.createEventSize(new CreateEventSizeCommandDto(createEventSizeRequest.eventSizeName()));
         return ResponseEntity.ok(new EventSizeResponse(dto.eventSizeId(), dto.eventSizeName()));
     }
 
     @PutMapping()
     public ResponseEntity<EventSizeResponse> updateEventSize(@Valid @RequestBody UpdateEventSizeRequest UpdateEventSizeRequest) {
-        var dto = eventSizeCommandHandler.updateEventSize(UpdateEventSizeRequest);
+        var dto = eventSizeCommandHandler.updateEventSize(new UpdateEventSizeCommandDto(UpdateEventSizeRequest.eventSizeId(), UpdateEventSizeRequest.eventSizeName()));
         return ResponseEntity.ok(new EventSizeResponse(dto.eventSizeId(), dto.eventSizeName()));
     }
 }

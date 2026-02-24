@@ -1,6 +1,7 @@
 package com.gt.adloyaltypointsservice.channels.web.controllers.admin;
 
 import com.gt.adloyaltypointsservice.application.commands.admin.sourceproduct.SourceProductCommand;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.CreateSourceProductCommandDto;
 import com.gt.adloyaltypointsservice.application.queries.admin.sourceproduct.SourceProductQuery;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateSourceProductRequest;
 import com.gt.adloyaltypointsservice.channels.web.response.SourceProductResponse;
@@ -35,14 +36,14 @@ public class SourceProductController {
 
     @PostMapping
     public ResponseEntity<SourceProductResponse> create(@Valid @RequestBody CreateSourceProductRequest request) {
-        var dto = this.sourceProductCommand.createSourceProduct(request);
+        var dto = this.sourceProductCommand.createSourceProduct(new CreateSourceProductCommandDto(request.sourceProductId(), request.productName()));
         return ResponseEntity.ok(new SourceProductResponse(dto.sourceProductId(), dto.productName()));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<SourceProductResponse> update(@PathVariable Long id,
                                                         @Valid @RequestBody CreateSourceProductRequest request) {
-        var dto = this.sourceProductCommand.updateSourceProduct(id, request);
+        var dto = this.sourceProductCommand.updateSourceProduct(id, new CreateSourceProductCommandDto(request.sourceProductId(), request.productName()));
         return ResponseEntity.ok(new SourceProductResponse(dto.sourceProductId(), dto.productName()));
     }
 

@@ -1,13 +1,13 @@
 package com.gt.adloyaltypointsservice.application.commands.admin.eventpointrule;
 
 import com.gt.adloyaltypointsservice.application.dto.EventPointRuleDto;
-import com.gt.adloyaltypointsservice.channels.web.request.CreateEventPointRuleRequest;
-import com.gt.adloyaltypointsservice.channels.web.request.UpdateEventPointRuleRequest;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.CreateEventPointRuleCommandDto;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.UpdateEventPointRuleCommandDto;
 
 public interface EventPointRuleCommand {
-    EventPointRuleDto createEventPointRule(CreateEventPointRuleRequest createEventPointRuleRequest);
+    EventPointRuleDto createEventPointRule(CreateEventPointRuleCommandDto command);
 
-    EventPointRuleDto updateEventPointRule(long id, UpdateEventPointRuleRequest updateEventPointRuleRequest);
+    EventPointRuleDto updateEventPointRule(long id, UpdateEventPointRuleCommandDto command);
 
     void deleteEventPointRule(long id);
 }

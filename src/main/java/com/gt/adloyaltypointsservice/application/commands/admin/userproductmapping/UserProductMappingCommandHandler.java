@@ -1,7 +1,7 @@
 package com.gt.adloyaltypointsservice.application.commands.admin.userproductmapping;
 
 import com.gt.adloyaltypointsservice.application.dto.UserProductMappingDto;
-import com.gt.adloyaltypointsservice.channels.web.request.CreateUserProductMappingRequest;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.CreateUserProductMappingCommandDto;
 import com.gt.adloyaltypointsservice.persistence.repositories.UserProductMappingRepository;
 import org.springframework.stereotype.Service;
 
@@ -15,7 +15,7 @@ public class UserProductMappingCommandHandler implements UserProductMappingComma
     }
     
     @Override
-    public UserProductMappingDto createUserProductMapping(CreateUserProductMappingRequest request) {
+    public UserProductMappingDto createUserProductMapping(CreateUserProductMappingCommandDto request) {
         com.gt.adloyaltypointsservice.persistence.entities.UserProductMappingEntity entity = new com.gt.adloyaltypointsservice.persistence.entities.UserProductMappingEntity();
         entity.setInternalUserId(request.internalUserId());
         entity.setSourceProductId(request.sourceProductId());

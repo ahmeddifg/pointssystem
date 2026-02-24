@@ -2,6 +2,7 @@ package com.gt.adloyaltypointsservice.channels.product;
 
 
 import com.gt.adloyaltypointsservice.application.commands.product.EarnCommand;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.EarnCommandDto;
 import com.gt.adloyaltypointsservice.channels.product.request.EarnRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -25,7 +26,10 @@ public class EarnController {
 
     @PostMapping
     public ResponseEntity<Map<String, String>> earn(@Valid @RequestBody EarnRequest command) {
-        this.earnCommand.earnSubmitRequest(command);
+        EarnCommandDto dto = new EarnCommandDto(
+                command.sourceProductId(), command.eventTypeId(), command.eventSizeId(),
+                command.userBusinessId(), command.productTrnRefId());
+        this.earnCommand.earnSubmitRequest(dto);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

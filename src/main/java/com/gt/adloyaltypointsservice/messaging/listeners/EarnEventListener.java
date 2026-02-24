@@ -3,7 +3,7 @@ package com.gt.adloyaltypointsservice.messaging.listeners;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gt.adloyaltypointsservice.application.commands.product.EarnCommand;
-import com.gt.adloyaltypointsservice.channels.product.request.EarnRequest;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.EarnCommandDto;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
@@ -22,7 +22,7 @@ public class EarnEventListener {
     @KafkaListener(topics = "${loyalty.kafka.topics.earn}", groupId = "${spring.kafka.consumer.group-id}")
     public void onEarnEvent(ConsumerRecord<String, String> stringStringConsumerRecord) {
       try {
-          EarnRequest earnRequest = objectMapper.readValue(stringStringConsumerRecord.value(), EarnRequest.class);
+          EarnCommandDto earnRequest = objectMapper.readValue(stringStringConsumerRecord.value(), EarnCommandDto.class);
           this.earnCommand.earnProcessRequest(earnRequest);
       } catch (Exception e) {
         }

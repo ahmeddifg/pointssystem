@@ -2,8 +2,8 @@ package com.gt.adloyaltypointsservice.application.commands.admin.eventpointrule;
 
 import com.gt.adloyaltypointsservice.application.dto.EventPointRuleDto;
 import com.gt.adloyaltypointsservice.application.exceptions.ResourceNotFoundError;
-import com.gt.adloyaltypointsservice.channels.web.request.CreateEventPointRuleRequest;
-import com.gt.adloyaltypointsservice.channels.web.request.UpdateEventPointRuleRequest;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.CreateEventPointRuleCommandDto;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.UpdateEventPointRuleCommandDto;
 import com.gt.adloyaltypointsservice.persistence.entities.EventPointRuleEntity;
 import com.gt.adloyaltypointsservice.persistence.repositories.EventPointRuleRepository;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ public class EventPointRuleCommandHandler implements EventPointRuleCommand {
     }
 
     @Override
-    public EventPointRuleDto createEventPointRule(CreateEventPointRuleRequest createEventPointRuleRequest) {
+    public EventPointRuleDto createEventPointRule(CreateEventPointRuleCommandDto createEventPointRuleRequest) {
         EventPointRuleEntity entity = new EventPointRuleEntity();
         entity.setSourceProductId(createEventPointRuleRequest.sourceProductId());
         entity.setEventTypeId(createEventPointRuleRequest.eventTypeId());
@@ -32,7 +32,7 @@ public class EventPointRuleCommandHandler implements EventPointRuleCommand {
     }
 
     @Override
-    public EventPointRuleDto updateEventPointRule(long id, UpdateEventPointRuleRequest updateEventPointRuleRequest) {
+    public EventPointRuleDto updateEventPointRule(long id, UpdateEventPointRuleCommandDto updateEventPointRuleRequest) {
         EventPointRuleEntity entity = this.eventPointRuleRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundError("EventPointRule", id));
         if (updateEventPointRuleRequest.earnPoints() != null) {

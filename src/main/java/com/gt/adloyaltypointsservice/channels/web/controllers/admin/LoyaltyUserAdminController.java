@@ -1,6 +1,7 @@
 package com.gt.adloyaltypointsservice.channels.web.controllers.admin;
 
 import com.gt.adloyaltypointsservice.application.commands.admin.loyaltyuser.LoyaltyUserCommand;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.CreateLoyaltyUserCommandDto;
 import com.gt.adloyaltypointsservice.application.queries.admin.loyaltyuser.LoyaltyUserQuery;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateLoyaltyUserRequest;
 import com.gt.adloyaltypointsservice.channels.web.response.LoyaltyUserResponse;
@@ -37,7 +38,7 @@ public class LoyaltyUserAdminController {
 
     @PostMapping
     public ResponseEntity<LoyaltyUserResponse> create(@Valid @RequestBody CreateLoyaltyUserRequest request) {
-        var dto = this.loyaltyUserCommand.createLoyaltyUser(request);
+        var dto = this.loyaltyUserCommand.createLoyaltyUser(new CreateLoyaltyUserCommandDto(request.userBusinessId()));
         return ResponseEntity.ok(new LoyaltyUserResponse(dto.internalUserId(), dto.userBusinessId()));
     }
 }

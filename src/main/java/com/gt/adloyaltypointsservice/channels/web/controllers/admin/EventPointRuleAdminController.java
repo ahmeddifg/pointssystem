@@ -1,6 +1,8 @@
 package com.gt.adloyaltypointsservice.channels.web.controllers.admin;
 
 import com.gt.adloyaltypointsservice.application.commands.admin.eventpointrule.EventPointRuleCommand;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.CreateEventPointRuleCommandDto;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.UpdateEventPointRuleCommandDto;
 import com.gt.adloyaltypointsservice.application.queries.admin.eventpointrule.EventPointRuleQuery;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateEventPointRuleRequest;
 import com.gt.adloyaltypointsservice.channels.web.request.UpdateEventPointRuleRequest;
@@ -48,7 +50,10 @@ public class EventPointRuleAdminController {
 
     @PostMapping
     public ResponseEntity<EventPointRuleResponse> create(@Valid @RequestBody CreateEventPointRuleRequest request) {
-        var dto = this.eventPointRuleCommand.createEventPointRule(request);
+        var dto = this.eventPointRuleCommand.createEventPointRule(new CreateEventPointRuleCommandDto(
+                request.sourceProductId(), request.eventTypeId(), request.eventSizeId(),
+                request.earnPoints(), request.burnPoints(), request.ruleActive(),
+                request.pointsExpirationDays(), request.createdBy()));
         return ResponseEntity.ok(new EventPointRuleResponse(dto.ruleId(), dto.sourceProductId(), dto.eventSizeId(),
                 dto.eventTypeId(), dto.earnPoints(), dto.burnPoints(), dto.ruleActive(),
                 dto.pointsExpirationDays(), dto.createdBy()));
@@ -57,7 +62,8 @@ public class EventPointRuleAdminController {
     @PatchMapping("/{id}")
     public ResponseEntity<EventPointRuleResponse> patch(@PathVariable Long id,
                                                         @Valid @RequestBody UpdateEventPointRuleRequest request) {
-        var dto = this.eventPointRuleCommand.updateEventPointRule(id, request);
+        var dto = this.eventPointRuleCommand.updateEventPointRule(id, new UpdateEventPointRuleCommandDto(
+                request.earnPoints(), request.burnPoints(), request.ruleActive(), request.pointsExpirationDays()));
         return ResponseEntity.ok(new EventPointRuleResponse(dto.ruleId(), dto.sourceProductId(), dto.eventSizeId(),
                 dto.eventTypeId(), dto.earnPoints(), dto.burnPoints(), dto.ruleActive(),
                 dto.pointsExpirationDays(), dto.createdBy()));

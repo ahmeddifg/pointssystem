@@ -2,7 +2,7 @@ package com.gt.adloyaltypointsservice.application.commands.admin.eventtype;
 
 import com.gt.adloyaltypointsservice.application.dto.EventTypeDto;
 import com.gt.adloyaltypointsservice.application.exceptions.ResourceNotFoundError;
-import com.gt.adloyaltypointsservice.channels.web.request.CreateEventTypeRequest;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.CreateEventTypeCommandDto;
 import com.gt.adloyaltypointsservice.persistence.entities.EventTypeEntity;
 import com.gt.adloyaltypointsservice.persistence.repositories.EventTypeRepository;
 import org.springframework.stereotype.Service;
@@ -17,7 +17,7 @@ public class EventTypeCommandHandler implements EventTypeCommand {
     }
 
     @Override
-    public EventTypeDto createEventType(CreateEventTypeRequest createEventTypeRequest) {
+    public EventTypeDto createEventType(CreateEventTypeCommandDto createEventTypeRequest) {
         EventTypeEntity entity = new EventTypeEntity();
         entity.setSourceProductId(createEventTypeRequest.sourceProductId());
         entity.setEventName(createEventTypeRequest.eventName());
@@ -25,7 +25,7 @@ public class EventTypeCommandHandler implements EventTypeCommand {
     }
 
     @Override
-    public EventTypeDto updateEventType(long id, CreateEventTypeRequest createEventTypeRequest) {
+    public EventTypeDto updateEventType(long id, CreateEventTypeCommandDto createEventTypeRequest) {
         EventTypeEntity entity = this.eventTypeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundError("EventType", id));
         entity.setSourceProductId(createEventTypeRequest.sourceProductId());

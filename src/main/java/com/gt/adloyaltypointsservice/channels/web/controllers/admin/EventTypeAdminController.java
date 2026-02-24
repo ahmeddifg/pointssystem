@@ -1,6 +1,7 @@
 package com.gt.adloyaltypointsservice.channels.web.controllers.admin;
 
 import com.gt.adloyaltypointsservice.application.commands.admin.eventtype.EventTypeCommand;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.CreateEventTypeCommandDto;
 import com.gt.adloyaltypointsservice.application.queries.admin.eventtype.EventTypeQuery;
 import com.gt.adloyaltypointsservice.channels.web.request.CreateEventTypeRequest;
 import com.gt.adloyaltypointsservice.channels.web.response.EventTypeResponse;
@@ -42,14 +43,14 @@ public class EventTypeAdminController {
 
     @PostMapping
     public ResponseEntity<EventTypeResponse> create(@Valid @RequestBody CreateEventTypeRequest request) {
-        var dto = this.eventTypeCommand.createEventType(request);
+        var dto = this.eventTypeCommand.createEventType(new CreateEventTypeCommandDto(request.sourceProductId(), request.eventName()));
         return ResponseEntity.ok(new EventTypeResponse(dto.eventTypeId(), dto.sourceProductId(), dto.eventName()));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<EventTypeResponse> update(@PathVariable Long id,
                                                     @Valid @RequestBody CreateEventTypeRequest request) {
-        var dto = this.eventTypeCommand.updateEventType(id, request);
+        var dto = this.eventTypeCommand.updateEventType(id, new CreateEventTypeCommandDto(request.sourceProductId(), request.eventName()));
         return ResponseEntity.ok(new EventTypeResponse(dto.eventTypeId(), dto.sourceProductId(), dto.eventName()));
     }
 

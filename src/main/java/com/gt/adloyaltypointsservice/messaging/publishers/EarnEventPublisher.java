@@ -2,7 +2,7 @@ package com.gt.adloyaltypointsservice.messaging.publishers;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gt.adloyaltypointsservice.channels.product.request.EarnRequest;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.EarnCommandDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,7 +23,7 @@ public class EarnEventPublisher {
         this.objectMapper = objectMapper;
     }
 
-    public void publishEarnEvent(String  key, EarnRequest value) throws JsonProcessingException {
+    public void publishEarnEvent(String  key, EarnCommandDto value) throws JsonProcessingException {
         log.info("Publishing Earn Event: {}, {}",key, objectMapper.writeValueAsString(value));
         kafkaTemplate.send(earnTopic, key, objectMapper.writeValueAsString(value));
     }

@@ -12,7 +12,7 @@ import com.gt.adloyaltypointsservice.application.exceptions.DuplicateTransaction
 import com.gt.adloyaltypointsservice.application.exceptions.PointsRuleNotActiveError;
 import com.gt.adloyaltypointsservice.application.queries.admin.loyaltyuser.LoyaltyUserQuery;
 import com.gt.adloyaltypointsservice.application.queries.admin.transactionhistory.TransactionHistoryQuery;
-import com.gt.adloyaltypointsservice.channels.product.request.EarnRequest;
+import com.gt.adloyaltypointsservice.application.dto.commanddto.EarnCommandDto;
 import com.gt.adloyaltypointsservice.channels.web.response.EarnTransactionResponse;
 import com.gt.adloyaltypointsservice.messaging.publishers.EarnEventPublisher;
 import com.gt.adloyaltypointsservice.shared.Utility;
@@ -53,7 +53,7 @@ public class EarnCommandHandler implements EarnCommand {
 
 
     @Override
-    public EarnTransactionResponse earnSubmitRequest(EarnRequest command) {
+    public void earnSubmitRequest(EarnCommandDto command) {
         log.info("Earn submit request received: userBusinessId={}, sourceProductId={}, eventTypeId={}, eventSizeId={}",
                 command.userBusinessId(), command.sourceProductId(), command.eventTypeId(), command.eventSizeId());
 
@@ -77,12 +77,11 @@ public class EarnCommandHandler implements EarnCommand {
             log.error("Failed to serialize earn event for Kafka: userBusinessId={}", command.userBusinessId(), e);
             throw new RuntimeException(e);
         }
-        return null;
     }
 
     @Transactional(rollbackOn = Exception.class)
     @Override
-    public EarnTransactionResponse earnProcessRequest(EarnRequest command) {
+    public void earnProcessRequest(EarnCommandDto command) {
         log.info("Processing earn transaction: userBusinessId={}, productTrnRefId={}",
                 command.userBusinessId(), command.productTrnRefId());
 
@@ -116,7 +115,6 @@ public class EarnCommandHandler implements EarnCommand {
 
         log.info("Earn transaction completed: transactionId={}, userBusinessId={}, pointsEarned={}",
                 earnTransactionResponse.transactionId(), command.userBusinessId(), eventPointRuleDto.earnPoints());
-        return earnTransactionResponse;
     }
 
 
