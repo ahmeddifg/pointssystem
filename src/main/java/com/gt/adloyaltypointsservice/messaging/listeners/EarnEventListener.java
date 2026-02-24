@@ -3,7 +3,7 @@ package com.gt.adloyaltypointsservice.messaging.listeners;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gt.adloyaltypointsservice.application.commands.product.EarnCommand;
-import com.gt.adloyaltypointsservice.channels.web.request.EarnRequest;
+import com.gt.adloyaltypointsservice.channels.product.request.EarnRequest;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;

@@ -15,12 +15,11 @@ import com.gt.adloyaltypointsservice.application.queries.admin.loyaltyuser.Loyal
 import com.gt.adloyaltypointsservice.application.queries.product.Userearnedpointsstatus.UserEarnedPointsStatusQuery;
 import com.gt.adloyaltypointsservice.application.queries.product.usercurrentpoints.UserCurrentPointsQuery;
 import com.gt.adloyaltypointsservice.application.dto.UserEarnedPointsStatusDto;
-import com.gt.adloyaltypointsservice.channels.web.request.BurnRequest;
-import com.gt.adloyaltypointsservice.channels.web.response.BurnResponse;
+import com.gt.adloyaltypointsservice.channels.product.request.BurnRequest;
+import com.gt.adloyaltypointsservice.channels.product.response.BurnResponse;
 import com.gt.adloyaltypointsservice.channels.web.response.EarnTransactionResponse;
 import com.gt.adloyaltypointsservice.messaging.publishers.EarnEventPublisher;
 import com.gt.adloyaltypointsservice.shared.Utility;
-import com.sun.jdi.request.DuplicateRequestException;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -98,7 +97,7 @@ public class BurnCommandHandler implements BurnCommand {
 
         // 4. Load earned buckets in FIFO order, get ordered list
         List<UserEarnedPointsStatusDto> earnedPointStatusBucketsList =
-                this.userEarnedPointsStatusQuery.findActiveByUserForUpdate(loyaltyUserDto.internalUserId());
+                this.userEarnedPointsStatusQuery.findActivePointsByUserForUpdate(loyaltyUserDto.internalUserId());
         log.debug("Loaded {} earn bucket(s) for FIFO deduction: internalUserId={}",
                 earnedPointStatusBucketsList.size(), loyaltyUserDto.internalUserId());
 

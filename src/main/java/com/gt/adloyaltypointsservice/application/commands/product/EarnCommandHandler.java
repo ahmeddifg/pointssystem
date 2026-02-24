@@ -8,9 +8,11 @@ import com.gt.adloyaltypointsservice.application.commands.product.userearnedpoin
 import com.gt.adloyaltypointsservice.application.commands.validators.RuleValidator;
 import com.gt.adloyaltypointsservice.application.dto.EventPointRuleDto;
 import com.gt.adloyaltypointsservice.application.dto.LoyaltyUserDto;
+import com.gt.adloyaltypointsservice.application.exceptions.DuplicateTransactionError;
 import com.gt.adloyaltypointsservice.application.exceptions.PointsRuleNotActiveError;
 import com.gt.adloyaltypointsservice.application.queries.admin.loyaltyuser.LoyaltyUserQuery;
-import com.gt.adloyaltypointsservice.channels.web.request.EarnRequest;
+import com.gt.adloyaltypointsservice.application.queries.admin.transactionhistory.TransactionHistoryQuery;
+import com.gt.adloyaltypointsservice.channels.product.request.EarnRequest;
 import com.gt.adloyaltypointsservice.channels.web.response.EarnTransactionResponse;
 import com.gt.adloyaltypointsservice.messaging.publishers.EarnEventPublisher;
 import com.gt.adloyaltypointsservice.shared.Utility;
@@ -28,6 +30,7 @@ public class EarnCommandHandler implements EarnCommand {
     private final EarnEventPublisher earnEventPublisher;
     private final LoyaltyUserQuery loyaltyUserQuery;
     private final TransactionHistoryCommand transactionHistoryCommand;
+    private final TransactionHistoryQuery transactionHistoryQuery;
     private final UserEarnedPointsStatusCommand userEarnedPointsStatusCommand;
     private final UserCurrentPointsCommand userCurrentPointsCommand;
     private final BurnEarnedOutboxCommand burnEarnedOutboxCommand;
@@ -36,7 +39,8 @@ public class EarnCommandHandler implements EarnCommand {
                               LoyaltyUserQuery loyaltyUserQuery, TransactionHistoryCommand transactionHistoryCommand,
                               UserEarnedPointsStatusCommand userEarnedPointsStatusCommand,
                               UserCurrentPointsCommand userCurrentPointsCommand,
-                              BurnEarnedOutboxCommand burnEarnedOutboxCommand) {
+                              BurnEarnedOutboxCommand burnEarnedOutboxCommand,
+                              TransactionHistoryQuery transactionHistoryQuery) {
         this.ruleValidator = ruleValidator;
         this.earnEventPublisher = earnEventPublisher;
         this.loyaltyUserQuery = loyaltyUserQuery;
@@ -44,6 +48,7 @@ public class EarnCommandHandler implements EarnCommand {
         this.userEarnedPointsStatusCommand = userEarnedPointsStatusCommand;
         this.userCurrentPointsCommand = userCurrentPointsCommand;
         this.burnEarnedOutboxCommand = burnEarnedOutboxCommand;
+        this.transactionHistoryQuery=transactionHistoryQuery;
     }
 
 
@@ -59,6 +64,10 @@ public class EarnCommandHandler implements EarnCommand {
             log.warn("Earn submit rejected – rule not active: ruleId={}, userBusinessId={}",
                     eventPointRuleDto.ruleId(), command.userBusinessId());
             throw new PointsRuleNotActiveError("Earn Command", eventPointRuleDto.ruleId());
+        }
+
+        if(!this.transactionHistoryQuery.validateTransaction(command.productTrnRefId())){
+            throw new DuplicateTransactionError("Transaction ID {"+command.productTrnRefId()+"} already processed");
         }
 
         try {

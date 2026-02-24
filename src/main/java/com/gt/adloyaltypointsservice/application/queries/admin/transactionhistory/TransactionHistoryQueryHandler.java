@@ -42,4 +42,14 @@ public class TransactionHistoryQueryHandler implements TransactionHistoryQuery {
         return this.burnTransactionRepository.findByUserInternalId(internalUserId, pageable)
                 .map(EarnTransactionResponse::fromBurnEntity);
     }
+
+    @Override
+    public boolean validateTransaction(String s) {
+        if(this.burnTransactionRepository.findByProductTrnRefId(s).size()>0){
+            return false;
+        }else if(this.earnTransactionRepository.findByProductTrnRefId(s).size()>0){
+            return false;
+        }
+        else return true;
+    }
 }

@@ -1,10 +1,10 @@
-package com.gt.adloyaltypointsservice.channels.web.request;
+package com.gt.adloyaltypointsservice.channels.product.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-public record EarnRequest(
+public record BurnRequest(
         @NotNull(message = "sourceProductId is required")
         @Positive(message = "sourceProductId must be positive")
         Long sourceProductId,
@@ -22,6 +22,6 @@ public record EarnRequest(
 
         @NotBlank(message = "productTrnRefId is required")
         String productTrnRefId
-
 ) {
+
 }

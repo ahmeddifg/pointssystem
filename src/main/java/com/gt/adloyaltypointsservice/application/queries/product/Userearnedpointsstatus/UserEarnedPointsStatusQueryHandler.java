@@ -2,6 +2,7 @@ package com.gt.adloyaltypointsservice.application.queries.product.Userearnedpoin
 
 import com.gt.adloyaltypointsservice.application.dto.UserEarnedPointsStatusDto;
 import com.gt.adloyaltypointsservice.persistence.repositories.UserEarnedPointsStatusRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,10 +17,14 @@ public class UserEarnedPointsStatusQueryHandler implements UserEarnedPointsStatu
     }
 
     @Override
-    public List<UserEarnedPointsStatusDto> findActiveByUserForUpdate(Long internalUserId) {
+    public List<UserEarnedPointsStatusDto> findActivePointsByUserForUpdate(Long internalUserId) {
         return userEarnedPointsStatusRepository.findActiveByUserForUpdate(internalUserId)
                 .stream()
                 .map(UserEarnedPointsStatusDto::mapFromEntity)
                 .toList();
+    }
+
+    public Integer getSumActivePointsForUser(Long userId){
+        return this.userEarnedPointsStatusRepository.getSumActivePointsForUser(userId);
     }
 }

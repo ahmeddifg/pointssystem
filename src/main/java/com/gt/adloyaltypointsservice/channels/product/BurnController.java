@@ -1,8 +1,8 @@
-package com.gt.adloyaltypointsservice.channels.web.controllers.products;
+package com.gt.adloyaltypointsservice.channels.product;
 
 import com.gt.adloyaltypointsservice.application.commands.product.BurnCommand;
-import com.gt.adloyaltypointsservice.channels.web.request.BurnRequest;
-import com.gt.adloyaltypointsservice.channels.web.response.BurnResponse;
+import com.gt.adloyaltypointsservice.channels.product.request.BurnRequest;
+import com.gt.adloyaltypointsservice.channels.product.response.BurnResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;

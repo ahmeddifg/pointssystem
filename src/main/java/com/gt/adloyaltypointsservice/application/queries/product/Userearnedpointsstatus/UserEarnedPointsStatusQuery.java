@@ -6,5 +6,7 @@ import java.util.List;
 
 public interface UserEarnedPointsStatusQuery {
 
-    List<UserEarnedPointsStatusDto> findActiveByUserForUpdate(Long internalUserId);
+    List<UserEarnedPointsStatusDto> findActivePointsByUserForUpdate(Long internalUserId);
+
+    Integer getSumActivePointsForUser(Long userId);
 }

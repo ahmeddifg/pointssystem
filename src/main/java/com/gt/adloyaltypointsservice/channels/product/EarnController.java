@@ -1,8 +1,8 @@
-package com.gt.adloyaltypointsservice.channels.web.controllers.products;
+package com.gt.adloyaltypointsservice.channels.product;
 
 
 import com.gt.adloyaltypointsservice.application.commands.product.EarnCommand;
-import com.gt.adloyaltypointsservice.channels.web.request.EarnRequest;
+import com.gt.adloyaltypointsservice.channels.product.request.EarnRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

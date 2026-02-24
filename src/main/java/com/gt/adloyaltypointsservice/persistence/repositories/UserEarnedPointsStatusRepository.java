@@ -23,4 +23,13 @@ public interface UserEarnedPointsStatusRepository extends JpaRepository<UserEarn
             """, nativeQuery = true)
     List<UserEarnedPointsStatusEntity> findActiveByUserForUpdate(@Param("userId") Long userId);
 
+    @Query(value = """
+            SELECT sum(eps.points_earned_final) FROM loyalty.user_earned_points_status eps
+            JOIN loyalty.earn_transaction et ON et.earn_trn_id = eps.earn_trn_id
+            WHERE et.user_internal_id = :userId
+              AND eps.points_status IN ('ACTIVE', 'PARTIALLY_REDEEMED')
+              AND eps.points_earned_final > 0
+            """, nativeQuery = true)
+    Integer getSumActivePointsForUser(@Param("userId") Long userId);
+
 }

@@ -56,13 +56,13 @@ logging:
 
   # Fine-grained level overrides (take effect in addition to logback-spring.xml)
   level:
-    root: INFO
-    com.gt.adloyaltypointsservice: DEBUG          # full app package
+    root: warn
+    com.gt.adloyaltypointsservice: warn          # full app package
     org.springframework.web: WARN
     org.hibernate.SQL: WARN                       # set to DEBUG to see SQL
     org.hibernate.orm.jdbc.bind: WARN             # set to TRACE to see bind params
     org.apache.kafka: WARN
-    org.springframework.kafka: INFO
+    org.springframework.kafka: warn
     io.lettuce: WARN
 
   # Pattern used by Spring Boot's default console config (logback-spring.xml
