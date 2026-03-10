@@ -9,16 +9,12 @@ import java.util.Map;
 public record ApiError(
         String errorCode,
         String message,
-        String correlationId,
+        String traceId,
         Instant timestamp,
         Map<String, Object> details
 ) {
 
-    public ApiError(String errorCode, String message, String correlationId) {
-        this(errorCode, message, correlationId, Instant.now(), null);
-    }
-
-    public ApiError(String errorCode, String message, String correlationId, Map<String, Object> details) {
-        this(errorCode, message, correlationId, Instant.now(), details);
+    public ApiError(String errorCode, String message, String traceId) {
+        this(errorCode, message, traceId, Instant.now(), null);
     }
 }

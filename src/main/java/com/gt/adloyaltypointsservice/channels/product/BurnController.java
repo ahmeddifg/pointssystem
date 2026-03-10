@@ -1,6 +1,6 @@
 package com.gt.adloyaltypointsservice.channels.product;
 
-import com.gt.adloyaltypointsservice.application.commands.product.BurnCommand;
+import com.gt.adloyaltypointsservice.application.commands.transactions.BurnCommand;
 import com.gt.adloyaltypointsservice.application.dto.commanddto.BurnCommandDto;
 import com.gt.adloyaltypointsservice.channels.product.request.BurnRequest;
 import com.gt.adloyaltypointsservice.channels.product.response.BurnResponse;

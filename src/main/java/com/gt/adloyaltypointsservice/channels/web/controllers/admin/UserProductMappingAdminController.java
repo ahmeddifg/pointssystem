@@ -26,6 +26,7 @@ public class UserProductMappingAdminController {
 
     @GetMapping("/user/{internalUserId}")
     public ResponseEntity<List<UserProductMappingResponse>> listByUser(@PathVariable Long internalUserId) {
+        // build test case for this API
         return ResponseEntity.ok(this.userProductMappingQuery.getUserProductMappingsByUser(internalUserId).stream()
                 .map(dto -> new UserProductMappingResponse(dto.internalUserId(), dto.sourceProductId(), dto.userProductExternalId())).toList());
     }

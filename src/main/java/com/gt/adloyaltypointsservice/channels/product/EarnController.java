@@ -1,7 +1,7 @@
 package com.gt.adloyaltypointsservice.channels.product;
 
 
-import com.gt.adloyaltypointsservice.application.commands.product.EarnCommand;
+import com.gt.adloyaltypointsservice.application.commands.transactions.EarnCommand;
 import com.gt.adloyaltypointsservice.application.dto.commanddto.EarnCommandDto;
 import com.gt.adloyaltypointsservice.channels.product.request.EarnRequest;
 import jakarta.validation.Valid;

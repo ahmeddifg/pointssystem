@@ -1,7 +1,7 @@
 package com.gt.adloyaltypointsservice.channels.product;
 
 
-import com.gt.adloyaltypointsservice.application.queries.product.Balance.BalanceQueryHandler;
+import com.gt.adloyaltypointsservice.application.queries.transactions.Balance.BalanceQueryHandler;
 import com.gt.adloyaltypointsservice.channels.product.response.BalanceResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -3,6 +3,7 @@ package com.gt.adloyaltypointsservice.application.queries.admin.transactionhisto
 import com.gt.adloyaltypointsservice.application.dto.querydto.TransactionHistoryDto;
 import com.gt.adloyaltypointsservice.persistence.repositories.BurnTransactionRepository;
 import com.gt.adloyaltypointsservice.persistence.repositories.EarnTransactionRepository;
+import com.gt.adloyaltypointsservice.shared.TransactionType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -44,11 +45,11 @@ public class TransactionHistoryQueryHandler implements TransactionHistoryQuery {
     }
 
     @Override
-    public boolean validateTransaction(String s) {
-        if(this.burnTransactionRepository.findByProductTrnRefId(s).size()>0){
-            return false;
-        }else if(this.earnTransactionRepository.findByProductTrnRefId(s).size()>0){
-            return false;
+    public boolean validateTransaction(String trnId, TransactionType transactionType) {
+        if(transactionType.equals(TransactionType.BURN)){
+            return !(this.burnTransactionRepository.findByProductTrnRefId(trnId).size()>0);
+        }else if(transactionType.equals(TransactionType.EARN)){
+            return !(this.earnTransactionRepository.findByProductTrnRefId(trnId).size()>0);
         }
         else return true;
     }

@@ -18,6 +18,7 @@ public interface UserEarnedPointsStatusRepository extends JpaRepository<UserEarn
             WHERE et.user_internal_id = :userId
               AND eps.points_status IN ('ACTIVE', 'PARTIALLY_REDEEMED')
               AND eps.points_earned_final > 0
+              AND eps.expire_at>now()
             ORDER BY eps.earned_at ASC
             FOR UPDATE NOWAIT
             """, nativeQuery = true)
@@ -29,6 +30,7 @@ public interface UserEarnedPointsStatusRepository extends JpaRepository<UserEarn
             WHERE et.user_internal_id = :userId
               AND eps.points_status IN ('ACTIVE', 'PARTIALLY_REDEEMED')
               AND eps.points_earned_final > 0
+              AND eps.expire_at>now()
             """, nativeQuery = true)
     Integer getSumActivePointsForUser(@Param("userId") Long userId);
 
